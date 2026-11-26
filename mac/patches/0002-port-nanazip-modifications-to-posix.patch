@@ -1,0 +1,247 @@
+diff --git a/NanaZip.Core/Extensions/ZSCodecs/ZstdDecoder.h b/NanaZip.Core/Extensions/ZSCodecs/ZstdDecoder.h
+index 8296b47b..64d96531 100644
+--- a/NanaZip.Core/Extensions/ZSCodecs/ZstdDecoder.h
++++ b/NanaZip.Core/Extensions/ZSCodecs/ZstdDecoder.h
+@@ -24,6 +24,13 @@
+  * E_INVALIDARG
+  */
+ 
++#ifndef _WIN32
++// Win32 error codes are not HRESULTs the POSIX error printer understands;
++// S_FALSE is what 7-Zip's own decoders return for damaged input.
++#define ERROR_INVALID_DATA S_FALSE
++#define ERROR_HANDLE_EOF S_FALSE
++#endif
++
+ #define ZSTD_LEVEL_MIN      1
+ #define ZSTD_LEVEL_MAX     22
+ #define ZSTD_THREAD_MAX   256
+diff --git a/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.cpp b/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.cpp
+index 4acca6ad..2db3ff34 100644
+--- a/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.cpp
++++ b/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.cpp
+@@ -10,7 +10,9 @@
+ 
+ #ifndef Z7_EXTRACT_ONLY
+ 
++#ifdef _MSC_VER
+ #include <intrin.h>
++#endif
+ 
+ #include "ZstdEncoder.hpp"
+ 
+@@ -350,7 +352,12 @@ namespace NanaZip::Core::Extensions
+                     return E_INVALIDARG;
+                 }
+ 
++#ifdef _MSC_VER
+                 if (_BitScanReverse(&Bit, Prop->ulVal))
++#else
++                Bit = Prop->ulVal ? 31 - __builtin_clz(Prop->ulVal) : 0;
++                if (Prop->ulVal)
++#endif
+                 {
+                     Value = static_cast<int>(Bit);
+                 }
+diff --git a/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.hpp b/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.hpp
+index 54bb10c5..237a050a 100644
+--- a/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.hpp
++++ b/NanaZip.Core/Extensions/ZSCodecs/ZstdEncoder.hpp
+@@ -11,7 +11,13 @@
+ #include <memory>
+ #include <vector>
+ 
++#ifdef _WIN32
+ #include <Windows.h>
++#else
++#include <climits>
++#include <cstdint>
++#include "../../SevenZip/CPP/Common/MyWindows.h"
++#endif
+ #include <K7Base.h>
+ 
+ #define ZSTD_STATIC_LINKING_ONLY
+diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
+index 9e700c50..0310af7a 100644
+--- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
++++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
+@@ -222,7 +222,7 @@ static HRESULT DecompressArchive(
+           break;
+       }
+       if (firstLevelSet.size() > 1)
+-        ecs->OutDir += replaceName;
++        ecs->OutDir += us2fs(replaceName);
+     }
+     // **************** NanaZip Modification End ****************
+ 
+diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
+index 85df79d4..8aba1576 100644
+--- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
++++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
+@@ -48,7 +48,9 @@ EXPORT_CODECS
+ #include "../../Common/RegisterCodec.h"
+ 
+ // **************** NanaZip Modification Start ****************
++#ifdef _WIN32
+ #include <Mile.Helpers.Base.h>
++#endif
+ 
+ #ifndef Z7_SFX
+ #include <K7Base.h>
+@@ -89,6 +91,18 @@ static CFSTR const kMainDll =
+   #else
+     FTEXT("NanaZip.Core.so");
+   #endif
++static CFSTR const kCodecsDll =
++  #ifdef _WIN32
++    FTEXT("NanaZip.Codecs.dll");
++  #else
++    FTEXT("NanaZip.Codecs.so");
++  #endif
++static CFSTR const kZSCodecsDll =
++  #ifdef _WIN32
++    FTEXT("NanaZip.ZS.Codecs.dll");
++  #else
++    FTEXT("NanaZip.ZS.Codecs.so");
++  #endif
+ // **************** NanaZip Modification End ****************
+ 
+ 
+@@ -925,17 +939,25 @@ HRESULT CCodecs::Load()
+   #ifdef Z7_EXTERNAL_CODECS
+     const FString baseFolder = GetBaseFolderPrefixFromRegistry();
+     // **************** NanaZip Modification Start ****************
++    // The two codec modules are not built for every platform yet, so a
++    // missing file is not an error outside Windows.
++    #ifndef _WIN32
++    if (NFind::DoesFileExist_Raw(baseFolder + kCodecsDll))
++    #endif
+     {
+       bool loadedOK;
+-      RINOK(LoadDll(baseFolder + L"NanaZip.Codecs.dll", false, &loadedOK));
++      RINOK(LoadDll(baseFolder + kCodecsDll, false, &loadedOK));
+       if (!loadedOK)
+-        MainDll_ErrorPath = L"NanaZip.Codecs.dll";
++        MainDll_ErrorPath = kCodecsDll;
+     }
++    #ifndef _WIN32
++    if (NFind::DoesFileExist_Raw(baseFolder + kZSCodecsDll))
++    #endif
+     {
+       bool loadedOK;
+-      RINOK(LoadDll(baseFolder + L"NanaZip.ZS.Codecs.dll", false, &loadedOK));
++      RINOK(LoadDll(baseFolder + kZSCodecsDll, false, &loadedOK));
+       if (!loadedOK)
+-        MainDll_ErrorPath = L"NanaZip.ZS.Codecs.dll";
++        MainDll_ErrorPath = kZSCodecsDll;
+     }
+     // **************** NanaZip Modification End ****************
+     {
+diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
+index 75416ad7..d1343905 100644
+--- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
++++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
+@@ -113,7 +113,11 @@ void NanaZipInitialize()
+         *g_ErrStream
+             << "K7BaseInitialize Failed"
+             << ::endl;
++#ifdef _WIN32
+         ::ExitProcess(1);
++#else
++        ::exit(1);
++#endif
+     }
+ 
+     if (MO_RESULT_SUCCESS_OK != ::K7BaseDisableDynamicCodeGeneration())
+diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp
+index 9e700c50..0310af7a 100644
+--- a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp
++++ b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp
+@@ -222,7 +222,7 @@ static HRESULT DecompressArchive(
+           break;
+       }
+       if (firstLevelSet.size() > 1)
+-        ecs->OutDir += replaceName;
++        ecs->OutDir += us2fs(replaceName);
+     }
+     // **************** NanaZip Modification End ****************
+ 
+diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
+index 85df79d4..8aba1576 100644
+--- a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
++++ b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
+@@ -48,7 +48,9 @@ EXPORT_CODECS
+ #include "../../Common/RegisterCodec.h"
+ 
+ // **************** NanaZip Modification Start ****************
++#ifdef _WIN32
+ #include <Mile.Helpers.Base.h>
++#endif
+ 
+ #ifndef Z7_SFX
+ #include <K7Base.h>
+@@ -89,6 +91,18 @@ static CFSTR const kMainDll =
+   #else
+     FTEXT("NanaZip.Core.so");
+   #endif
++static CFSTR const kCodecsDll =
++  #ifdef _WIN32
++    FTEXT("NanaZip.Codecs.dll");
++  #else
++    FTEXT("NanaZip.Codecs.so");
++  #endif
++static CFSTR const kZSCodecsDll =
++  #ifdef _WIN32
++    FTEXT("NanaZip.ZS.Codecs.dll");
++  #else
++    FTEXT("NanaZip.ZS.Codecs.so");
++  #endif
+ // **************** NanaZip Modification End ****************
+ 
+ 
+@@ -925,17 +939,25 @@ HRESULT CCodecs::Load()
+   #ifdef Z7_EXTERNAL_CODECS
+     const FString baseFolder = GetBaseFolderPrefixFromRegistry();
+     // **************** NanaZip Modification Start ****************
++    // The two codec modules are not built for every platform yet, so a
++    // missing file is not an error outside Windows.
++    #ifndef _WIN32
++    if (NFind::DoesFileExist_Raw(baseFolder + kCodecsDll))
++    #endif
+     {
+       bool loadedOK;
+-      RINOK(LoadDll(baseFolder + L"NanaZip.Codecs.dll", false, &loadedOK));
++      RINOK(LoadDll(baseFolder + kCodecsDll, false, &loadedOK));
+       if (!loadedOK)
+-        MainDll_ErrorPath = L"NanaZip.Codecs.dll";
++        MainDll_ErrorPath = kCodecsDll;
+     }
++    #ifndef _WIN32
++    if (NFind::DoesFileExist_Raw(baseFolder + kZSCodecsDll))
++    #endif
+     {
+       bool loadedOK;
+-      RINOK(LoadDll(baseFolder + L"NanaZip.ZS.Codecs.dll", false, &loadedOK));
++      RINOK(LoadDll(baseFolder + kZSCodecsDll, false, &loadedOK));
+       if (!loadedOK)
+-        MainDll_ErrorPath = L"NanaZip.ZS.Codecs.dll";
++        MainDll_ErrorPath = kZSCodecsDll;
+     }
+     // **************** NanaZip Modification End ****************
+     {
+diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
+index 75416ad7..d1343905 100644
+--- a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
++++ b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
+@@ -113,7 +113,11 @@ void NanaZipInitialize()
+         *g_ErrStream
+             << "K7BaseInitialize Failed"
+             << ::endl;
++#ifdef _WIN32
+         ::ExitProcess(1);
++#else
++        ::exit(1);
++#endif
+     }
+ 
+     if (MO_RESULT_SUCCESS_OK != ::K7BaseDisableDynamicCodeGeneration())

@@ -1,0 +1,28 @@
+
+NanaZip 7.0 Preview, version 2610.2 (7.0.1882.0) (arm64) : (c) M2-Team and Contributors. All rights reserved.
+ 64-bit arm_v:8.5-A locale=zh_CN.UTF-8 Threads:10 OPEN_MAX:1048575
+
+Scanning the drive for archives:
+1 file, 1888016745 bytes (1801 MiB)
+
+Testing archive: ~/Downloads/SeavenDays.7z
+--
+Path = ~/Downloads/SeavenDays.7z
+Type = 7z
+Physical Size = 1888016745
+Headers Size = 232109
+Method = ARM64 BCJ ARM ZSTD
+Solid = +
+Blocks = 4
+
+Everything is Ok
+
+Folders: 2324
+Files: 15057
+Size:       2933180441
+Compressed: 1888016745
+
+real	0m3.486s
+user	0m1.420s
+sys	0m0.298s
+exit=0
