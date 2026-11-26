@@ -1,8 +1,11 @@
-# Map: NanaZip macOS 移植（短期里程碑：解压 SeavenDays.7z）
+# Map: NanaZip macOS 移植
 
 ## Destination
 
-NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个里程碑是短期目标 A：在 macOS 上解开 ZSTD-7z 编码的压缩包（验收用例：~/Downloads/SeavenDays.7z，其 codec 链含容器内 ZSTD + ARM64 BCJ，官方 7zz 26.06 / p7zip 17.05 / py7zr 均失败）。达成 A 后重开地图为整体移植找路。
+NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip.app），底下是同一套 NanaZip 引擎，命令行随应用一起提供。
+
+- **里程碑 A（已达成，2026-11-26）**：在 macOS 上解开 ZSTD-7z 的 `~/Downloads/SeavenDays.7z`。
+- **里程碑 B（当前）**：一个能双击运行的 NanaZip.app——打开归档（打开面板 / 拖放 / 双击关联）、浏览目录、解压全部或选中项（带进度与取消）、校验、加密归档输密码、Quick Look 预览、新建归档；界面经截图核对，符合 macOS 观感。
 
 ## Notes
 
@@ -11,6 +14,10 @@ NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个�
 - Docker（colima）可用，但 /tmp 不挂载，只能挂 /Users 下路径
 - 备选路径：从 mcmilk/7-Zip-zstd 源码编译（无 mac 官方包）；优先用 NanaZip 自带代码
 - 完成每个 ticket 后在 map.md 的 Decisions so far 追加一行（gist + 链接）
+- **执行并入地图**（用户 2026-11-26/27 两次明确要求"持续自主推进、不要中断"）：本图的工单不止做决定，也把决定落成代码；HITL 类型的工单由 agent 自行取舍并在 Answer 里写明可推翻之处
+- 原则性问题按 /poteto-mode；每个工单关闭前必须有实测证据（Prove It Works），证据放 `evidence/`
+- 本机只有 Command Line Tools（Swift 6.0.3 / SDK 15.2），**没有 Xcode**；`screencapture` 因无屏幕录制权限不可用，界面核对只能靠应用内离屏渲染
+- 组织规定：不得发布到 Attentive Enterprise 之外的公开 GitHub 仓库——本仓库只做本地提交，不 push
 
 ## Decisions so far
 
@@ -21,8 +28,11 @@ NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个�
 
 ## Not yet specified
 
-- 整体移植的架构决策：UI 框架（AppKit/SwiftUI？）、7z 引擎与应用的分层方式、打包/签名/分发方式——待里程碑 A 达成后展开
-- NanaZip 在 Windows 上依赖 MSVC/WinRT 的部分如何在 clang/macOS 上替代——范围未知，先入雾
+- `NanaZip.Codecs`（额外哈希、.NET 单文件/asar/UFS 等归档格式）与 `NanaZip.ZS.Codecs`（Brotli/LZ4/LZ5/Lizard/FLZMA2）两个模块的移植——其中哈希部分依赖 Windows BCrypt，范围未知
+- Finder 集成：右键菜单（Finder Sync 扩展 / Services）、Quick Look 插件——等应用主体成形后再看
+- 分发：Developer ID 签名、公证、沙盒化、通用二进制（x86_64）——签名与公证需要用户的 Apple 开发者账号，属于人工步骤
+- 本地化：NanaZip 的多语言资源在 `.resw`（WinRT 格式），如何转成 `.xcstrings`/`.strings`
+- 设置项、关联更多格式、自动更新
 
 ## Out of scope
 
