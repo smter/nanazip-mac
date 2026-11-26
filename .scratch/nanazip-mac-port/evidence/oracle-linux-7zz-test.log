@@ -1,0 +1,24 @@
+
+7-Zip (z) 26.05 ZS v1.5.7 R1 (arm64) : Copyright (c) 1999- Igor Pavlov, 2016- Tino Reichardt, 2022- Sergey G. Brester, 2026- fzxx : 2026-11-02
+ 64-bit arm_v:8-A locale=C.UTF-8 Threads:4 OPEN_MAX:4096, ASM
+
+Scanning the drive for archives:
+1 file, 1888016745 bytes (1801 MiB)
+
+Testing archive: /d/SeavenDays.7z
+--
+Path = /d/SeavenDays.7z
+Type = 7z
+Physical Size = 1888016745
+Headers Size = 232109
+Method = ARM64 BCJ ARM ZSTD
+Solid = +
+Blocks = 4
+
+Everything is Ok
+
+Folders: 2324
+Files: 15057
+Size:       2933180441
+Compressed: 1888016745
+exit=0

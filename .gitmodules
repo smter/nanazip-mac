@@ -1,0 +1,3 @@
+[submodule "NanaZip"]
+	path = NanaZip
+	url = https://github.com/M2Team/NanaZip.git
