@@ -16,8 +16,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - 完成每个 ticket 后在 map.md 的 Decisions so far 追加一行（gist + 链接）
 - **执行并入地图**（用户 2026-11-26/27 两次明确要求"持续自主推进、不要中断"）：本图的工单不止做决定，也把决定落成代码；HITL 类型的工单由 agent 自行取舍并在 Answer 里写明可推翻之处
 - 原则性问题按 /poteto-mode；每个工单关闭前必须有实测证据（Prove It Works），证据放 `evidence/`
-- 本机只有 Command Line Tools（Swift 6.0.3 / SDK 15.2），**没有 Xcode**；`screencapture` 因无屏幕录制权限不可用，界面核对只能靠应用内离屏渲染
-- 组织规定：不得发布到 Attentive Enterprise 之外的公开 GitHub 仓库——本仓库只做本地提交，不 push
+- 本机只有 Command Line Tools（Swift 6.0.3 / SDK 15.2），**没有 Xcode**；`screencapture -x` 报 `could not create image from display`（原因未查证，可能是屏幕录制权限或会话无显示器），界面核对先按应用内离屏渲染来做
 
 ## Decisions so far
 
