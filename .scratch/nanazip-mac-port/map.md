@@ -27,6 +27,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - [05: gui-toolchain-and-verification](issues/05-gui-toolchain-and-verification.md): 无 Xcode 也行：SwiftPM 编 SwiftUI，脚本装配 .app；界面用进程内 `cacheDisplay` 离屏渲染成 PNG 取证
 - [06: engine-boundary](issues/06-engine-boundary.md): 进程内 C 接口（`libNanaZipEngine.a` + 运行时加载 `NanaZip.Core.so`）：密码/覆盖/进度/取消都走回调；子进程方案速度不差但表达不了交互
 - [07: app-shell-layout](issues/07-app-shell-layout.md): A 的骨架（侧栏目录树 + 表格 + 路径栏）加 B 的归档摘要头与主按钮；分栏浏览因丢失排序/大小信息不采用
+- [08: browse-and-extract](issues/08-browse-and-extract.md): 归档窗口可用：浏览/排序/搜索/解压/校验/密码/预览全部经 `ArchiveSession` 断言，经窗口模型解出的 15057 个文件 CRC 全对；`mac/check.sh` 78 项通过。鼠标键盘层面的最后一厘米未能驱动，需人点一遍
 
 ## Not yet specified
 
