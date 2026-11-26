@@ -25,6 +25,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - [03: minimal-zstd-7z-cli](issues/03-minimal-zstd-7z-cli.md): 不裁剪也不补 7z.so：按上游 vcxproj 清单用 clang 整体编出原生 `nanazip` + `NanaZip.Core.so`（补丁 82 行 + K7Base 垫片），3 个 ZSTD 样例往返逐字节一致
 - [04: extract-seavendays](issues/04-extract-seavendays.md): 原生 `nanazip x` 3.7 秒解出 2.8G；15057 文件全量 CRC32 与归档头一致，`git fsck` 通过——里程碑 A 达成
 - [05: gui-toolchain-and-verification](issues/05-gui-toolchain-and-verification.md): 无 Xcode 也行：SwiftPM 编 SwiftUI，脚本装配 .app；界面用进程内 `cacheDisplay` 离屏渲染成 PNG 取证
+- [06: engine-boundary](issues/06-engine-boundary.md): 进程内 C 接口（`libNanaZipEngine.a` + 运行时加载 `NanaZip.Core.so`）：密码/覆盖/进度/取消都走回调；子进程方案速度不差但表达不了交互
 
 ## Not yet specified
 
@@ -32,6 +33,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - Finder 集成：右键菜单（Finder Sync 扩展 / Services）、Quick Look 插件——等应用主体成形后再看
 - 分发：Developer ID 签名、公证、沙盒化、通用二进制（x86_64）——签名与公证需要用户的 Apple 开发者账号，属于人工步骤
 - 本地化：NanaZip 的多语言资源在 `.resw`（WinRT 格式），如何转成 `.xcstrings`/`.strings`
+- 崩溃隔离：引擎现在与应用同进程，坏归档能带崩应用；是否把引擎挪进 XPC 服务（沙盒化时多半必须）
 - 设置项、关联更多格式、自动更新
 
 ## Out of scope

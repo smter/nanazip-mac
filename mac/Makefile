@@ -47,15 +47,33 @@ CORE_OBJS := $(call objs,core,$(CORE_SRCS)) $(call objs,libs,$(LIBS_SRCS)) $(OUT
 CORE_DEFS := -DZ7_EXTERNAL_CODECS -DNSIS_SCRIPT -DZSTD_MULTITHREAD -DZSTD_LEGACY_SUPPORT $(LIBS_INC)
 
 BIN := $(OUT)/bin
+
+# The app links the front end's objects minus the console UI, plus a C
+# interface over them.
+ENGINE_LIB := $(OUT)/lib/libNanaZipEngine.a
+ENGINE_OBJS := $(filter-out $(OUT)/console/SevenZip/CPP/7zip/UI/Console/%,$(CON_OBJS)) $(OUT)/engine/NanaZipEngine.cpp.o
 VERSION_H := $(OUT)/gen/Mile.Project.Version.h
-$(CON_OBJS) $(CORE_OBJS): | $(VERSION_H)
+$(CON_OBJS) $(CORE_OBJS) $(ENGINE_OBJS): | $(VERSION_H)
 
 # Windows gets this header from the Mile.Project.Configurations MSBuild SDK.
 $(VERSION_H): $(SRC)/NanaZip.Project/NanaZip.Project.Version.props gen-version.sh
 	@mkdir -p $(@D)
 	sh gen-version.sh $< > $@
 
-all: $(BIN)/nanazip $(BIN)/NanaZip.Core.so
+all: $(BIN)/nanazip $(BIN)/NanaZip.Core.so $(ENGINE_LIB) $(BIN)/engine-probe
+
+$(BIN)/engine-probe: engine/test/engine-probe.c engine/NanaZipEngine.h $(ENGINE_LIB)
+	@mkdir -p $(@D)
+	$(CC) $(ARCH) -O2 -Iengine $< $(ENGINE_LIB) -lc++ -o $@
+
+$(ENGINE_LIB): $(ENGINE_OBJS)
+	@mkdir -p $(@D)
+	@rm -f $@
+	@ar rcs $@ $^
+
+$(OUT)/engine/%.cpp.o: engine/%.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CXXFLAGS) $(CON_DEFS) -I$(CON_DIR)/SevenZip/CPP -Iengine -c $< -o $@
 
 $(BIN)/nanazip: $(CON_OBJS)
 	@mkdir -p $(@D)
@@ -90,7 +108,7 @@ $(OUT)/libs/%.c.o: $(LIBS_DIR)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LIBS_DEFS) $(LIBS_INC) -c $< -o $@
 
--include $(patsubst %.o,%.d,$(CON_OBJS) $(CORE_OBJS))
+-include $(patsubst %.o,%.d,$(CON_OBJS) $(CORE_OBJS) $(ENGINE_OBJS))
 
 clean:
 	rm -rf $(OUT)

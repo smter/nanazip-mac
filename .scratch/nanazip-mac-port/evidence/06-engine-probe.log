@@ -1,0 +1,40 @@
+$ engine-probe test SeavenDays.7z
+open: 11.5 ms, format=7z method=[ARM64 BCJ ARM ZSTD] items=17381 solid=1 blocks=4
+list: 5.5 ms, 2324 dirs, 2933180441 bytes, 1464522 path bytes
+test: 1459 ms, status=0 files=15057 folders=2324 bytes=2933180441 failures=0 progressCalls=50
+$ NZ_CANCEL_AFTER=1000000000 engine-probe extract
+open: 9.6 ms, format=7z method=[ARM64 BCJ ARM ZSTD] items=17381 solid=1 blocks=4
+list: 5.3 ms, 2324 dirs, 2933180441 bytes, 1464522 path bytes
+extract: 1567 ms, status=1 files=10911 folders=2324 bytes=998080395 failures=0 progressCalls=53
+$ NZ_PASSWORD= engine-probe test header-encrypted.7z
+open failed: status=1 Cancelled
+exit=2
+$ NZ_PASSWORD=nope engine-probe test header-encrypted.7z
+open failed: status=3 Can't open the encrypted archive. Wrong password?
+exit=2
+$ NZ_PASSWORD=secret engine-probe test header-encrypted.7z
+open: 4.2 ms, format=7z method=[ARM64 ZSTD 7zAES] items=6 solid=1 blocks=2
+list: 0.0 ms, 1 dirs, 16798698 bytes, 67 path bytes
+test: 11 ms, status=0 files=5 folders=1 bytes=16798698 failures=0 progressCalls=2
+exit=0
+$ NZ_PASSWORD= engine-probe test data-encrypted.7z
+open: 0.4 ms, format=7z method=[ARM64 ZSTD 7zAES] items=6 solid=1 blocks=2
+list: 0.0 ms, 1 dirs, 16798698 bytes, 67 path bytes
+test: 0 ms, status=1 files=1 folders=1 bytes=0 failures=0 progressCalls=2
+exit=1
+$ NZ_PASSWORD=nope engine-probe test data-encrypted.7z
+open: 0.1 ms, format=7z method=[ARM64 ZSTD 7zAES] items=6 solid=1 blocks=2
+list: 0.0 ms, 1 dirs, 16798698 bytes, 67 path bytes
+failure: ls-macho-arm64: Data error. Wrong password?
+failure: sub/random.bin: Data error. Wrong password?
+failure: sub/text.txt: Data error. Wrong password?
+failure: 7zz-elf-aarch64: Data error. Wrong password?
+test: 5 ms, status=3 files=5 folders=1 bytes=16798698 failures=4 progressCalls=2
+exit=3
+$ NZ_PASSWORD=secret engine-probe test data-encrypted.7z
+open: 0.1 ms, format=7z method=[ARM64 ZSTD 7zAES] items=6 solid=1 blocks=2
+list: 0.0 ms, 1 dirs, 16798698 bytes, 67 path bytes
+test: 13 ms, status=0 files=5 folders=1 bytes=16798698 failures=0 progressCalls=2
+exit=0
+$ engine-probe mac/Makefile
+open failed: status=2 NanaZip can't open this file as an archive
