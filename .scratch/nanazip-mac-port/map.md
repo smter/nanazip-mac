@@ -26,6 +26,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - [04: extract-seavendays](issues/04-extract-seavendays.md): 原生 `nanazip x` 3.7 秒解出 2.8G；15057 文件全量 CRC32 与归档头一致，`git fsck` 通过——里程碑 A 达成
 - [05: gui-toolchain-and-verification](issues/05-gui-toolchain-and-verification.md): 无 Xcode 也行：SwiftPM 编 SwiftUI，脚本装配 .app；界面用进程内 `cacheDisplay` 离屏渲染成 PNG 取证
 - [06: engine-boundary](issues/06-engine-boundary.md): 进程内 C 接口（`libNanaZipEngine.a` + 运行时加载 `NanaZip.Core.so`）：密码/覆盖/进度/取消都走回调；子进程方案速度不差但表达不了交互
+- [07: app-shell-layout](issues/07-app-shell-layout.md): A 的骨架（侧栏目录树 + 表格 + 路径栏）加 B 的归档摘要头与主按钮；分栏浏览因丢失排序/大小信息不采用
 
 ## Not yet specified
 
