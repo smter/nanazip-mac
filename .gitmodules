@@ -1,3 +1,6 @@
 [submodule "NanaZip"]
 	path = NanaZip
 	url = https://github.com/M2Team/NanaZip.git
+[submodule "third_party/Mile.Mobility"]
+	path = third_party/Mile.Mobility
+	url = https://github.com/ProjectMile/Mile.Mobility
