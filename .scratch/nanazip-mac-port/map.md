@@ -6,7 +6,7 @@ NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个�
 
 ## Notes
 
-- 工具资源：本仓库 `source/` 是完整 NanaZip 代码克隆；`~/Project/` 下有 11月3日自编译的 7z/7z.so/7zz 产物（来源待查证）
+- 工具资源：`NanaZip/` 是上游 M2Team/NanaZip 克隆（submodule 固定在 93e5e4f7）；`~/Project/` 下的 7z/7z.so/7zz 是 7-Zip ZS 26.05 的 Linux aarch64 ELF，只能在 Docker 里当 oracle 用
 - 已验证的失败路径（勿重试）：系统 p7zip 17.05（不支持容器内 ZSTD）、官方 7zz 26.06（仅支持独立 .zst）、py7zr 1.1.4 + 属性补丁（缺 ARM64 BCJ 过滤器，Python lzma 无 FILTER_ARM64）
 - Docker（colima）可用，但 /tmp 不挂载，只能挂 /Users 下路径
 - 备选路径：从 mcmilk/7-Zip-zstd 源码编译（无 mac 官方包）；优先用 NanaZip 自带代码
@@ -14,7 +14,7 @@ NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个�
 
 ## Decisions so far
 
-（尚无）
+- [01: inventory-mac-build](issues/01-inventory-mac-build.md): ~/Project 下的 7z 产物是下载的 7-Zip ZS 26.05 Linux aarch64 ELF，mac 上不可执行；Docker 内实测能完整校验 SeavenDays.7z（只缺 ZSTD 一个 coder），用作 oracle
 
 ## Not yet specified
 
