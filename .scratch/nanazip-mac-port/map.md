@@ -16,6 +16,7 @@ NanaZip 完整移植到 macOS（可用的 mac 应用）。本地图的第一个�
 
 - [01: inventory-mac-build](issues/01-inventory-mac-build.md): ~/Project 下的 7z 产物是下载的 7-Zip ZS 26.05 Linux aarch64 ELF，mac 上不可执行；Docker 内实测能完整校验 SeavenDays.7z（只缺 ZSTD 一个 coder），用作 oracle
 - [02: nanazip-zstd-codec-analysis](issues/02-nanazip-zstd-codec-analysis.md): ZSTD(0x4F71101) 注册在 NanaZip.Core/Extensions/ZSCodecs，ARM64/BCJ/ARM 是 7-Zip 主线自带；源码 POSIX 分支完整，缺的是构建系统 + K7Base/Mile 胶水 + 6 处非 POSIX 代码，按 vcxproj 清单整体编译即可
+- [03: minimal-zstd-7z-cli](issues/03-minimal-zstd-7z-cli.md): 不裁剪也不补 7z.so：按上游 vcxproj 清单用 clang 整体编出原生 `nanazip` + `NanaZip.Core.so`（补丁 82 行 + K7Base 垫片），3 个 ZSTD 样例往返逐字节一致
 
 ## Not yet specified
 
