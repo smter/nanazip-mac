@@ -1,0 +1,59 @@
+NanaZip
+  About NanaZip
+  --
+  Services
+  --
+  Hide NanaZip  [h]
+  Hide Others  [h]
+  Show All
+  --
+  Quit NanaZip  [q]
+File
+  New Archive…  [n]
+  Open…  [o]
+  Open Recent
+    SeavenDays.7z
+    --
+    Clear Menu
+  --
+  Close  [w]
+  Close All  [w]
+  --
+  Extract…  [e]
+  Extract All…  [e]
+  Test Archive  [t]
+  --
+  Quick Look  [y]  (disabled)
+Edit
+  Undo  [z]
+  Redo  [z]
+  --
+  Cut  [x]
+  Copy  [c]
+  Paste  [v]
+  Select All  [a]
+  --
+  AutoFill
+    Contact…
+    Passwords…
+    Credit Card…
+  Start Dictation…
+  Start Dictation…  [d]
+  Emoji & Symbols  [ ]
+  Emoji & Symbols  [ ]
+  Emoji & Symbols  [e]
+View
+  Show Sidebar  [s]
+Go
+  Back  [[]  (disabled)
+  Forward  []]  (disabled)
+  Enclosing Folder  []  (disabled)
+Window
+  Minimize  [m]
+  Zoom
+  --
+  Bring All to Front
+  --
+  SeavenDays.7z
+Help
+  NanaZip on GitHub

@@ -95,7 +95,7 @@ struct FailuresSheet: View {
             List(report.summary.failures) { failure in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(failure.path ?? String(localized: "Archive")).lineLimit(1).truncationMode(.middle)
-                    Text(failure.message).font(.callout).foregroundStyle(.secondary)
+                    Text(EngineText.localized(failure.message)).font(.callout).foregroundStyle(.secondary)
                 }
             }
             .listStyle(.bordered)

@@ -14,8 +14,16 @@ products="$root/mac/app/.build/release"
 if [ "$out/lib/libNanaZipEngine.a" -nt "$products/NanaZip" ]; then
   rm -f "$products/NanaZip" "$products/nanazip-kit-check" "$products/nanazip-ui-check"
 fi
-swift build -c release --package-path "$root/mac/app" 2>&1 | grep -E "error|warning|Compiling|Build" || true
+# The compiler lists every localized string it sees; check-localization.py
+# compares that list with the translations.
+mkdir -p "$root/build/loc"
+swift build -c release --package-path "$root/mac/app" \
+  -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$root/build/loc" 2>&1 | grep -E "error|warning|Compiling|Build" || true
+# The check tools run unbundled from $products and look beside themselves for
+# the codec module and the translations.
 cp "$out/bin/NanaZip.Core.so" "$products/"
+rm -rf "$products"/*.lproj
+cp -R "$root"/mac/app/Resources/*.lproj "$products/"
 
 swiftc -O "$root/mac/test/launch-services.swift" -o "$out/bin/launch-services"
 

@@ -25,6 +25,17 @@ enum Format {
     }
 }
 
+enum EngineText {
+    /// The engine reports problems as fixed English sentences, some followed
+    /// by ": " and a detail such as a path or a system error.
+    static func localized(_ message: String) -> String {
+        let whole = Bundle.main.localizedString(forKey: message, value: message, table: nil)
+        guard whole == message, let split = message.range(of: ": ") else { return whole }
+        let head = String(message[..<split.lowerBound])
+        return Bundle.main.localizedString(forKey: head, value: head, table: nil) + message[split.lowerBound...]
+    }
+}
+
 extension ArchiveInfo {
     /// "7z", "ZIP": the format name the way people write it.
     var formatLabel: String {

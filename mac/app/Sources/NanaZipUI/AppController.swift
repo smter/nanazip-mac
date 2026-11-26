@@ -91,7 +91,7 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
                 let alert = NSAlert()
                 alert.alertStyle = .warning
                 alert.messageText = String(localized: "“\(url.lastPathComponent)” could not be opened")
-                alert.informativeText = error.localizedDescription
+                alert.informativeText = EngineText.localized(error.localizedDescription)
                 alert.addButton(withTitle: String(localized: "OK"))
                 if case .notAnArchive = error {
                     alert.addButton(withTitle: String(localized: "Compress It…"))

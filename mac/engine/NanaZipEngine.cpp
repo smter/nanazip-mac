@@ -34,6 +34,9 @@
 
 using namespace NWindows;
 
+// Marks text the app shows to the user, so check-localization.py can find it.
+#define NZ_TEXT(s) s
+
 void Set_ModuleDirPrefix_From_ProgArg0(const char *s);
 
 extern const CExternalCodecs *g_ExternalCodecs_Ptr;
@@ -182,16 +185,16 @@ const char *OperationResultMessage(Int32 opRes, bool encrypted)
 {
     using namespace NArchive::NExtract::NOperationResult;
     switch (opRes) {
-    case kUnsupportedMethod: return "Unsupported compression method";
-    case kDataError: return encrypted ? "Data error. Wrong password?" : "Data error";
-    case kCRCError: return encrypted ? "CRC failed. Wrong password?" : "CRC failed";
-    case kUnavailable: return "Data is unavailable";
-    case kUnexpectedEnd: return "Unexpected end of data";
-    case kDataAfterEnd: return "There is data after the end of the payload";
-    case kIsNotArc: return "Is not an archive";
-    case kHeadersError: return "Headers error";
-    case kWrongPassword: return "Wrong password";
-    default: return "Unknown error";
+    case kUnsupportedMethod: return NZ_TEXT("Unsupported compression method");
+    case kDataError: return encrypted ? NZ_TEXT("Data error. Wrong password?") : NZ_TEXT("Data error");
+    case kCRCError: return encrypted ? NZ_TEXT("CRC failed. Wrong password?") : NZ_TEXT("CRC failed");
+    case kUnavailable: return NZ_TEXT("Data is unavailable");
+    case kUnexpectedEnd: return NZ_TEXT("Unexpected end of data");
+    case kDataAfterEnd: return NZ_TEXT("There is data after the end of the payload");
+    case kIsNotArc: return NZ_TEXT("Is not an archive");
+    case kHeadersError: return NZ_TEXT("Headers error");
+    case kWrongPassword: return NZ_TEXT("Wrong password");
+    default: return NZ_TEXT("Unknown error");
     }
 }
 
@@ -362,7 +365,7 @@ NZStatus nz_initialize(const char *moduleDirectory, char **message)
     const HRESULT res = codecs->Load();
     if (res != S_OK || codecs->Formats.Size() == 0) {
         if (message) {
-            UString s("Can't load the NanaZip codec module");
+            UString s(NZ_TEXT("Can't load the NanaZip codec module"));
             if (!codecs->MainDll_ErrorPath.IsEmpty()) {
                 s += ": ";
                 s += fs2us(codecs->MainDll_ErrorPath);
@@ -395,7 +398,7 @@ NZArchive *nz_open(const char *path, const NZCallbacks *callbacks, NZStatus *sta
     if (!fi.Find_FollowLink(us2fs(upath)))
         return fail(NZStatusIO, NError::MyFormatMessage(GetLastError_noZero_HRESULT()));
     if (fi.IsDir())
-        return fail(NZStatusNotAnArchive, UString("This is a folder, not an archive"));
+        return fail(NZStatusNotAnArchive, UString(NZ_TEXT("This is a folder, not an archive")));
 
     NZArchive *archive = new NZArchive;
     archive->PackSize = fi.Size;
@@ -417,11 +420,11 @@ NZArchive *nz_open(const char *path, const NZCallbacks *callbacks, NZStatus *sta
         const bool asked = archive->Password.wasAsked;
         delete archive;
         if (res == E_ABORT)
-            return fail(NZStatusCancelled, UString("Cancelled"));
+            return fail(NZStatusCancelled, UString(NZ_TEXT("Cancelled")));
         if (res == S_FALSE)
             return asked
-                ? fail(NZStatusWrongPassword, UString("Can't open the encrypted archive. Wrong password?"))
-                : fail(NZStatusNotAnArchive, UString("NanaZip can't open this file as an archive"));
+                ? fail(NZStatusWrongPassword, UString(NZ_TEXT("Can't open the encrypted archive. Wrong password?")))
+                : fail(NZStatusNotAnArchive, UString(NZ_TEXT("NanaZip can't open this file as an archive")));
         return fail(StatusFromHRESULT(res), NError::MyFormatMessage(res));
     }
 
@@ -547,7 +550,7 @@ NZResult nz_extract(NZArchive *archive, const uint32_t *indices, uint32_t count,
         if (!NFile::NDir::CreateComplexDir(outDir)) {
             result.status = NZStatusIO;
             if (callbacks && callbacks->failure)
-                callbacks->failure(callbacks->context, destination, "Can't create the destination folder");
+                callbacks->failure(callbacks->context, destination, NZ_TEXT("Can't create the destination folder"));
             result.failureCount = 1;
             return result;
         }
@@ -673,13 +676,13 @@ HRESULT UpdateUI::GetStream(const wchar_t *name, bool, bool, UInt32)
 // S_FALSE tells the engine to leave the file out and carry on.
 HRESULT UpdateUI::OpenFileError(const FString &path, DWORD systemError)
 {
-    Fail(path, "Can't open the file", systemError);
+    Fail(path, NZ_TEXT("Can't open the file"), systemError);
     return S_FALSE;
 }
 
 HRESULT UpdateUI::ReadingFileError(const FString &path, DWORD systemError)
 {
-    Fail(path, "Can't read the file", systemError);
+    Fail(path, NZ_TEXT("Can't read the file"), systemError);
     return HRESULT_FROM_WIN32(systemError);
 }
 
@@ -704,7 +707,7 @@ HRESULT UpdateUI::ShowDeleteFile(const wchar_t *, bool) { return S_OK; }
 
 HRESULT UpdateUI::ScanError(const FString &path, DWORD systemError)
 {
-    Fail(path, "Can't read the folder", systemError);
+    Fail(path, NZ_TEXT("Can't read the folder"), systemError);
     return S_OK;
 }
 
@@ -750,12 +753,12 @@ NZResult nz_create(const char *archivePath, const char *const *inputs, uint32_t 
     const UString arcPath = FromUTF8(archivePath);
     NFile::NFind::CFileInfo existing;
     if (existing.Find(us2fs(arcPath)))
-        return fail(NZStatusIO, "A file with this name already exists");
+        return fail(NZStatusIO, NZ_TEXT("A file with this name already exists"));
 
     CObjectVector<COpenType> types;
     const int formatIndex = g_Codecs->FindFormatForArchiveType(FromUTF8(options->format));
     if (formatIndex < 0 || !g_Codecs->Formats[(unsigned)formatIndex].UpdateEnabled)
-        return fail(NZStatusUnsupported, "NanaZip can't create archives of this format");
+        return fail(NZStatusUnsupported, NZ_TEXT("NanaZip can't create archives of this format"));
     types.AddNew().FormatIndex = formatIndex;
 
     NWildcard::CCensor censor;

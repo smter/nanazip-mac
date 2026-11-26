@@ -1,0 +1,310 @@
+== command line: sample round trip
+ok   arm64-zstd.7z
+ok   chain.7z
+ok   zstd-nonsolid.7z
+== archives the engine creates, extracted by the reference build
+ok    encrypted-names.7z extracts identically with the reference 7-Zip ZS: ARM64 ZSTD 7zAES,ARM64 ZSTD 7zAES:19,ZSTD 7zAES:19
+ok    lzma2.7z extracts identically with the reference 7-Zip ZS: ARM64 LZMA2:24m,LZMA2:24m
+ok    ppmd.7z extracts identically with the reference 7-Zip ZS: ARM64 PPMD,ARM64 PPMD:o6:mem24,PPMD:o6:mem24
+ok    store.7z extracts identically with the reference 7-Zip ZS: Copy
+ok    zstd.7z extracts identically with the reference 7-Zip ZS: ARM64 ZSTD,ZSTD
+ok    aes.zip extracts identically with the reference 7-Zip ZS: AES-256 Deflate,AES-256 Store,Store
+ok    deflate.zip extracts identically with the reference 7-Zip ZS: Deflate,Store
+ok    zstd.zip extracts identically with the reference 7-Zip ZS: Store,zstd
+ok    plain.tar extracts identically with the reference 7-Zip ZS: 
+== NanaZipKit
+17381 items: first open 85 ms (loads the codec module), second open 23 ms, tree of 17382 nodes 36 ms
+ok    tree counts every file: 15057
+ok    root size is the sum of file sizes: 2933180441
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 15057 files, 72 progress calls
+ok    extracts the contents of 'android'
+ok    reports 9457 files and 1883 folders, not the items a solid block reads past
+ok    wrote 11340 entries, the folder holds 11340
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 15057 files
+ok    create 7z / LZMA2: 9457 files, tests clean, stored as [ARM LZMA2:22 7zAES:19, ARM64 LZMA2:22 7zAES:19, BCJ LZMA2:22 7zAES:19, LZMA2:22 7zAES:19]
+ok    create 7z / LZMA2: the archive uses LZMA2
+ok    create 7z / LZMA2: every file is encrypted
+ok    create 7z / LZMA2: names cannot be listed without the password
+ok    create 7z / Zstandard: 9457 files, tests clean, stored as [ARM ZSTD 7zAES:19, ARM64 ZSTD 7zAES:19, BCJ ZSTD 7zAES:19, ZSTD 7zAES:19]
+ok    create 7z / Zstandard: the archive uses Zstandard
+ok    create 7z / Zstandard: every file is encrypted
+ok    create 7z / Zstandard: names cannot be listed without the password
+ok    create 7z / PPMd: 9457 files, tests clean, stored as [ARM PPMD:o5:mem22 7zAES:19, ARM64 PPMD:o5:mem22 7zAES:19, BCJ PPMD:o5:mem22 7zAES:19, PPMD:o5:mem22 7zAES:19]
+ok    create 7z / PPMd: the archive uses PPMd
+ok    create 7z / PPMd: every file is encrypted
+ok    create 7z / PPMd: names cannot be listed without the password
+ok    create 7z / BZip2: 9457 files, tests clean, stored as [ARM BZip2 7zAES:19, ARM64 BZip2 7zAES:19, BCJ BZip2 7zAES:19, BZip2 7zAES:19]
+ok    create 7z / BZip2: the archive uses BZip2
+ok    create 7z / BZip2: every file is encrypted
+ok    create 7z / BZip2: names cannot be listed without the password
+ok    create ZIP / Deflate: 9457 files, tests clean, stored as [AES-256 Deflate, AES-256 Store]
+ok    create ZIP / Deflate: the archive uses Deflate
+ok    create ZIP / Deflate: every file is encrypted
+ok    create ZIP / Deflate: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / Zstandard: 9457 files, tests clean, stored as [AES-256 Store, AES-256 zstd]
+ok    create ZIP / Zstandard: the archive uses Zstandard
+ok    create ZIP / Zstandard: every file is encrypted
+ok    create ZIP / Zstandard: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / BZip2: 9457 files, tests clean, stored as [AES-256 BZip2, AES-256 Store]
+ok    create ZIP / BZip2: the archive uses BZip2
+ok    create ZIP / BZip2: every file is encrypted
+ok    create ZIP / BZip2: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / LZMA: 9457 files, tests clean, stored as [AES-256 LZMA:eos, AES-256 Store]
+ok    create ZIP / LZMA: the archive uses LZMA
+ok    create ZIP / LZMA: every file is encrypted
+ok    create ZIP / LZMA: ZIP encryption is AES, not ZipCrypto
+ok    create TAR: 9457 files, tests clean, stored as []
+ok    creating over an existing file is refused
+6 items: first open 6 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    reports 2 files and 0 folders, not the items a solid block reads past
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 5 files
+ok    create 7z / LZMA2: 2 files, tests clean, stored as [LZMA2:22 7zAES:19]
+ok    create 7z / LZMA2: the archive uses LZMA2
+ok    create 7z / LZMA2: every file is encrypted
+ok    create 7z / LZMA2: names cannot be listed without the password
+ok    create 7z / Zstandard: 2 files, tests clean, stored as [ZSTD 7zAES:19]
+ok    create 7z / Zstandard: the archive uses Zstandard
+ok    create 7z / Zstandard: every file is encrypted
+ok    create 7z / Zstandard: names cannot be listed without the password
+ok    create 7z / PPMd: 2 files, tests clean, stored as [PPMD:o5:mem22 7zAES:19]
+ok    create 7z / PPMd: the archive uses PPMd
+ok    create 7z / PPMd: every file is encrypted
+ok    create 7z / PPMd: names cannot be listed without the password
+ok    create 7z / BZip2: 2 files, tests clean, stored as [BZip2 7zAES:19]
+ok    create 7z / BZip2: the archive uses BZip2
+ok    create 7z / BZip2: every file is encrypted
+ok    create 7z / BZip2: names cannot be listed without the password
+ok    create ZIP / Deflate: 2 files, tests clean, stored as [AES-256 Deflate, AES-256 Store]
+ok    create ZIP / Deflate: the archive uses Deflate
+ok    create ZIP / Deflate: every file is encrypted
+ok    create ZIP / Deflate: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / Zstandard: 2 files, tests clean, stored as [AES-256 Store, AES-256 zstd]
+ok    create ZIP / Zstandard: the archive uses Zstandard
+ok    create ZIP / Zstandard: every file is encrypted
+ok    create ZIP / Zstandard: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / BZip2: 2 files, tests clean, stored as [AES-256 BZip2, AES-256 Store]
+ok    create ZIP / BZip2: the archive uses BZip2
+ok    create ZIP / BZip2: every file is encrypted
+ok    create ZIP / BZip2: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / LZMA: 2 files, tests clean, stored as [AES-256 LZMA:eos, AES-256 Store]
+ok    create ZIP / LZMA: the archive uses LZMA
+ok    create ZIP / LZMA: every file is encrypted
+ok    create ZIP / LZMA: ZIP encryption is AES, not ZipCrypto
+ok    create TAR: 2 files, tests clean, stored as []
+ok    creating over an existing file is refused
+6 items: first open 7 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    reports 2 files and 0 folders, not the items a solid block reads past
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 5 files
+ok    create 7z / LZMA2: 2 files, tests clean, stored as [LZMA2:22 7zAES:19]
+ok    create 7z / LZMA2: the archive uses LZMA2
+ok    create 7z / LZMA2: every file is encrypted
+ok    create 7z / LZMA2: names cannot be listed without the password
+ok    create 7z / Zstandard: 2 files, tests clean, stored as [ZSTD 7zAES:19]
+ok    create 7z / Zstandard: the archive uses Zstandard
+ok    create 7z / Zstandard: every file is encrypted
+ok    create 7z / Zstandard: names cannot be listed without the password
+ok    create 7z / PPMd: 2 files, tests clean, stored as [PPMD:o5:mem22 7zAES:19]
+ok    create 7z / PPMd: the archive uses PPMd
+ok    create 7z / PPMd: every file is encrypted
+ok    create 7z / PPMd: names cannot be listed without the password
+ok    create 7z / BZip2: 2 files, tests clean, stored as [BZip2 7zAES:19]
+ok    create 7z / BZip2: the archive uses BZip2
+ok    create 7z / BZip2: every file is encrypted
+ok    create 7z / BZip2: names cannot be listed without the password
+ok    create ZIP / Deflate: 2 files, tests clean, stored as [AES-256 Deflate, AES-256 Store]
+ok    create ZIP / Deflate: the archive uses Deflate
+ok    create ZIP / Deflate: every file is encrypted
+ok    create ZIP / Deflate: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / Zstandard: 2 files, tests clean, stored as [AES-256 Store, AES-256 zstd]
+ok    create ZIP / Zstandard: the archive uses Zstandard
+ok    create ZIP / Zstandard: every file is encrypted
+ok    create ZIP / Zstandard: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / BZip2: 2 files, tests clean, stored as [AES-256 BZip2, AES-256 Store]
+ok    create ZIP / BZip2: the archive uses BZip2
+ok    create ZIP / BZip2: every file is encrypted
+ok    create ZIP / BZip2: ZIP encryption is AES, not ZipCrypto
+ok    create ZIP / LZMA: 2 files, tests clean, stored as [AES-256 LZMA:eos, AES-256 Store]
+ok    create ZIP / LZMA: the archive uses LZMA
+ok    create ZIP / LZMA: every file is encrypted
+ok    create ZIP / LZMA: ZIP encryption is AES, not ZipCrypto
+ok    create TAR: 2 files, tests clean, stored as []
+ok    creating over an existing file is refused
+== window behaviour and renders
+ok    go(to:) shows the folder's 5 entries
+ok    folders are listed before files
+ok    sorting by size orders the files largest first
+ok    back returns to the root and enables forward
+ok    forward returns to the folder
+ok    up goes to the enclosing folder
+ok    searching from the root finds all 10 names containing 'gradle'
+ok    test() starts an activity
+ok    test reports no errors in 15057 files
+ok    extracting 3 entries writes exactly those names at the top of the destination: [".gitignore", "build", "src"]
+ok    the report counts the 8789 files inside them: 8789
+ok    the overwrite prompt names the existing file
+ok    'skip all' finishes without asking again
+ok    a cancelled extraction leaves no report
+ok    extracting everything reports all 15057 files
+extracted to: ~/Project/nanazip-mac/build/ui-out/big/SeavenDays
+ok    the encrypted archive is recognised as encrypted
+ok    a wrong password is reported as such
+ok    the right password passes the test
+ok    Quick Look gets a real file: 7zz-elf-aarch64
+ok    the previewed file has the archived size
+ok    closing the preview removes the temporary copy
+ok    an archive cannot be created from nothing
+ok    adding the same 4 items twice lists them once
+ok    mismatched passwords block creation
+ok    matching passwords allow it; suggested name: SeavenDays.7z
+ok    switching to TAR drops the method and the password
+ok    the archive is created: 13 files
+ok    no partial archive is left beside the result
+ok    the new archive replaced the old file and holds the chosen items at its top level
+ok    it is Zstandard with AES: ZSTD 7zAES
+ok    it tests clean with the password
+ok    it does not open without the password
+ok    go(to:) shows the folder's 2 entries
+ok    folders are listed before files
+ok    sorting by size orders the files largest first
+ok    back returns to the root and enables forward
+ok    forward returns to the folder
+ok    up goes to the enclosing folder
+ok    searching from the root finds all 0 names containing 'gradle'
+ok    test() starts an activity
+ok    test reports no errors in 5 files
+ok    extracting 2 entries writes exactly those names at the top of the destination: ["random.bin", "text.txt"]
+ok    the report counts the 2 files inside them: 2
+ok    the overwrite prompt names the existing file
+ok    'skip all' finishes without asking again
+ok    a small extraction either cancels or completes: completed
+ok    extracting everything reports all 5 files
+extracted to: ~/Project/nanazip-mac/build/ui-out/sample/chain
+ok    the encrypted archive is recognised as encrypted
+ok    a wrong password is reported as such
+ok    the right password passes the test
+ok    Quick Look gets a real file: 7zz-elf-aarch64
+ok    the previewed file has the archived size
+ok    closing the preview removes the temporary copy
+ok    an archive cannot be created from nothing
+ok    adding the same 4 items twice lists them once
+ok    mismatched passwords block creation
+ok    matching passwords allow it; suggested name: chain.7z
+ok    switching to TAR drops the method and the password
+ok    the archive is created: 5 files
+ok    no partial archive is left beside the result
+ok    the new archive replaced the old file and holds the chosen items at its top level
+ok    it is Zstandard with AES: ARM64 ZSTD 7zAES
+ok    it tests clean with the password
+ok    it does not open without the password
+ok    go(to:) shows the folder's 2 entries
+ok    folders are listed before files
+ok    sorting by size orders the files largest first
+ok    back returns to the root and enables forward
+ok    forward returns to the folder
+ok    up goes to the enclosing folder
+ok    searching from the root finds all 0 names containing 'gradle'
+ok    test() starts an activity
+ok    test reports no errors in 5 files
+ok    extracting 2 entries writes exactly those names at the top of the destination: ["random.bin", "text.txt"]
+ok    the report counts the 2 files inside them: 2
+ok    the overwrite prompt names the existing file
+ok    'skip all' finishes without asking again
+ok    a small extraction either cancels or completes: completed
+ok    extracting everything reports all 5 files
+extracted to: ~/Project/nanazip-mac/build/ui-out/zh/chain
+ok    the encrypted archive is recognised as encrypted
+ok    a wrong password is reported as such
+ok    the right password passes the test
+ok    Quick Look gets a real file: 7zz-elf-aarch64
+ok    the previewed file has the archived size
+ok    closing the preview removes the temporary copy
+ok    an archive cannot be created from nothing
+ok    adding the same 4 items twice lists them once
+ok    mismatched passwords block creation
+ok    matching passwords allow it; suggested name: chain.7z
+ok    switching to TAR drops the method and the password
+ok    the archive is created: 5 files
+ok    no partial archive is left beside the result
+ok    the new archive replaced the old file and holds the chosen items at its top level
+ok    it is Zstandard with AES: ARM64 ZSTD 7zAES
+ok    it tests clean with the password
+ok    it does not open without the password
+== files extracted through the window model match the archive headers
+== the archive made through the New Archive model, extracted by the reference build
+ok    created.7z (encrypted names, Zstandard) extracts identically with the reference 7-Zip ZS
+archive: 15057 files, 2324 folders
+checked: 15057 files, 2933180441 bytes, crc32 compared for 14898
+OK
+archive: 5 files, 1 folders
+checked: 5 files, 16798698 bytes, crc32 compared for 4
+OK
+== the app itself
+ok    .7z: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .zip: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .rar: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .tar: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .gz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .tgz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .bz2: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .tbz2: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .xz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .txz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .lzma: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .z: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .cpio: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .cab: offered; default app none -> NanaZip.app
+ok    .msi: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .iso: offered; default app DiskImageMounter.app -> DiskImageMounter.app
+ok    .dmg: offered; default app DiskImageMounter.app -> DiskImageMounter.app
+ok    .rpm: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .deb: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .arj: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .lzh: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .jar: offered; default app JavaLauncher.app -> JavaLauncher.app
+ok    .xar: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .zst: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .zstd: offered; default app none -> NanaZip.app
+ok    .tzst: offered; default app none -> NanaZip.app
+ok    .tzstd: offered; default app none -> NanaZip.app
+ok    .lz: offered; default app none -> NanaZip.app
+ok    .wim: offered; default app none -> NanaZip.app
+ok    .swm: offered; default app none -> NanaZip.app
+ok    .esd: offered; default app none -> NanaZip.app
+ok    .squashfs: offered; default app none -> NanaZip.app
+ok    .sfs: offered; default app none -> NanaZip.app
+ok    .vhd: offered; default app none -> NanaZip.app
+ok    .vhdx: offered; default app none -> NanaZip.app
+ok    .vmdk: offered; default app none -> NanaZip.app
+ok    .qcow: offered; default app none -> NanaZip.app
+ok    .qcow2: offered; default app none -> NanaZip.app
+ok    .chm: offered; default app none -> NanaZip.app
+ok    .001: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    the bundled command line tests an archive
+ok    156 strings translated, none missing or stale
+window 0: SeavenDays.7z 1000x640
+window 0:  720x448
+window 0: SeavenDays.7z 1000x640
+window 0:  720x448
+ok    the app's menus follow the language: English and Simplified Chinese

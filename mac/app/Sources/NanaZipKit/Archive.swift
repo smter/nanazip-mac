@@ -9,7 +9,7 @@ public enum ArchiveError: Error, LocalizedError, Equatable {
 
     public var errorDescription: String? {
         switch self {
-        case .cancelled: "The operation was cancelled."
+        case .cancelled: String(localized: "The operation was cancelled.")
         case .notAnArchive(let message), .wrongPassword(let message), .failed(let message): message
         }
     }
@@ -118,7 +118,7 @@ public final class Archive: @unchecked Sendable {
             nz_open(url.path, callbacks, &status, &message)
         }
         guard let opened = opened.value else {
-            let text = Engine.takeMessage(message) ?? "The archive could not be opened."
+            let text = Engine.takeMessage(message) ?? String(localized: "The archive could not be opened.")
             switch status {
             case NZStatusCancelled: throw ArchiveError.cancelled
             case NZStatusNotAnArchive: throw ArchiveError.notAnArchive(text)
@@ -210,7 +210,7 @@ enum Engine {
         } ?? executableDirectory).path
         var message: UnsafeMutablePointer<CChar>?
         guard nz_initialize(directory, &message) == NZStatusOK else {
-            return .failure(.failed(takeMessage(message) ?? "The NanaZip engine could not start."))
+            return .failure(.failed(takeMessage(message) ?? String(localized: "The NanaZip engine could not start.")))
         }
         return .success(())
     }()
