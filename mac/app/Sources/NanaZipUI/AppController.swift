@@ -74,7 +74,7 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
     }
 
     private func show(_ archive: Archive) {
-        let controller = ArchiveWindowController(session: ArchiveSession(archive: archive))
+        let controller = ArchiveWindowController(session: ArchiveSession(archive: archive)) { [unowned self] in open($0) }
         controller.onClose = { [weak self, weak controller] in
             self?.archiveWindows.removeAll { $0 === controller }
         }

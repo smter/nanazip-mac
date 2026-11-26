@@ -1,0 +1,40 @@
+ok    .7z: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .zip: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .rar: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .tar: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .gz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .tgz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .bz2: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .tbz2: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .xz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .txz: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .lzma: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .z: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .cpio: offered; default app Archive Utility.app -> Archive Utility.app
+ok    .cab: offered; default app none -> NanaZip.app
+ok    .msi: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .iso: offered; default app DiskImageMounter.app -> DiskImageMounter.app
+ok    .dmg: offered; default app DiskImageMounter.app -> DiskImageMounter.app
+ok    .rpm: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .deb: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .arj: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .lzh: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .jar: offered; default app JavaLauncher.app -> JavaLauncher.app
+ok    .xar: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .zst: offered; default app The Unarchiver.app -> The Unarchiver.app
+ok    .zstd: offered; default app none -> NanaZip.app
+ok    .tzst: offered; default app none -> NanaZip.app
+ok    .tzstd: offered; default app none -> NanaZip.app
+ok    .lz: offered; default app none -> NanaZip.app
+ok    .wim: offered; default app none -> NanaZip.app
+ok    .swm: offered; default app none -> NanaZip.app
+ok    .esd: offered; default app none -> NanaZip.app
+ok    .squashfs: offered; default app none -> NanaZip.app
+ok    .sfs: offered; default app none -> NanaZip.app
+ok    .vhd: offered; default app none -> NanaZip.app
+ok    .vhdx: offered; default app none -> NanaZip.app
+ok    .vmdk: offered; default app none -> NanaZip.app
+ok    .qcow: offered; default app none -> NanaZip.app
+ok    .qcow2: offered; default app none -> NanaZip.app
+ok    .chm: offered; default app none -> NanaZip.app
+ok    .001: offered; default app The Unarchiver.app -> The Unarchiver.app

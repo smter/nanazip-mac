@@ -7,11 +7,15 @@ public struct ArchiveWindowView: View {
     @Bindable var session: ArchiveSession
     /// Asks where to extract, then extracts the given entries; nil means all.
     var extract: (Set<ArchiveSession.NodeID>?) -> Void
+    /// Opens another archive dropped onto this window.
+    var open: (URL) -> Void
     @State private var failuresShown: OperationReport?
 
-    public init(session: ArchiveSession, extract: @escaping (Set<ArchiveSession.NodeID>?) -> Void) {
+    public init(session: ArchiveSession, extract: @escaping (Set<ArchiveSession.NodeID>?) -> Void,
+                open: @escaping (URL) -> Void = { _ in }) {
         self.session = session
         self.extract = extract
+        self.open = open
     }
 
     public var body: some View {
@@ -56,6 +60,10 @@ public struct ArchiveWindowView: View {
             }
         }
         .sheet(item: $failuresShown) { FailuresSheet(report: $0) }
+        .dropDestination(for: URL.self) { urls, _ in
+            urls.forEach(open)
+            return !urls.isEmpty
+        }
         .quickLookPreview($session.previewURL)
         .onChange(of: session.previewURL) { _, url in
             if url == nil { session.discardPreview() }

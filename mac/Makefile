@@ -68,6 +68,7 @@ $(BIN)/engine-probe: engine/test/engine-probe.c engine/NanaZipEngine.h $(ENGINE_
 
 $(ENGINE_LIB): $(ENGINE_OBJS)
 	@mkdir -p $(@D)
+	@echo archive $@
 	@rm -f $@
 	@ar rcs $@ $^
 
@@ -77,11 +78,13 @@ $(OUT)/engine/%.cpp.o: engine/%.cpp
 
 $(BIN)/nanazip: $(CON_OBJS)
 	@mkdir -p $(@D)
-	$(CXX) $(ARCH) -o $@ $^ -lpthread -ldl
+	@echo link $@
+	@$(CXX) $(ARCH) -o $@ $^ -lpthread -ldl
 
 $(BIN)/NanaZip.Core.so: $(CORE_OBJS)
 	@mkdir -p $(@D)
-	$(CXX) $(ARCH) -shared -o $@ $^ -lpthread -ldl
+	@echo link $@
+	@$(CXX) $(ARCH) -shared -o $@ $^ -lpthread -ldl
 
 $(OUT)/console/shim/%.cpp.o: $(SHIM)/%.cpp
 	@mkdir -p $(@D)

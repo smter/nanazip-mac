@@ -9,7 +9,7 @@ final class ArchiveWindowController: NSObject, NSWindowDelegate {
     let window: NSWindow
     var onClose: (() -> Void)?
 
-    init(session: ArchiveSession) {
+    init(session: ArchiveSession, open: @escaping (URL) -> Void) {
         self.session = session
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 1000, height: 640),
@@ -17,9 +17,10 @@ final class ArchiveWindowController: NSObject, NSWindowDelegate {
             backing: .buffered, defer: false)
         super.init()
 
-        let host = NSHostingController(rootView: ArchiveWindowView(session: session) { [unowned self] ids in
-            self.chooseDestinationAndExtract(ids)
-        })
+        let host = NSHostingController(rootView: ArchiveWindowView(
+            session: session,
+            extract: { [unowned self] ids in self.chooseDestinationAndExtract(ids) },
+            open: open))
         host.sceneBridgingOptions = [.all]
         window.contentViewController = host
         window.setContentSize(NSSize(width: 1000, height: 640))

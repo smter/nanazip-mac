@@ -18,18 +18,26 @@ swift build -c release --package-path "$root/mac/app" 2>&1 | grep -E "error|warn
 cp "$out/bin/NanaZip.Core.so" "$products/"
 
 version=$(sed -n 's/.*MILE_PROJECT_DOT_VERSION_STRING "\(.*\)"/\1/p' "$out/gen/Mile.Project.Version.h")
-short=$(echo "$version" | cut -d. -f1-2)
+resources="$root/mac/app/Resources"
+assets="$root/NanaZip/Assets/OriginalAssets/NanaZip"
 
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Helpers" "$app/Contents/Resources"
 cp "$products/NanaZip" "$app/Contents/MacOS/NanaZip"
 cp "$out/bin/NanaZip.Core.so" "$app/Contents/Frameworks/"
-sed -e "s/@VERSION@/$version/" -e "s/@SHORT_VERSION@/$short/" \
-  "$root/mac/app/Resources/Info.plist" > "$app/Contents/Info.plist"
-for extra in "$root"/mac/app/Resources/*; do
-  case "$extra" in */Info.plist) ;; *) cp -R "$extra" "$app/Contents/Resources/" ;; esac
-done
+# The command line loads the codec module from its own directory. It cannot
+# sit beside the app executable: "nanazip" and "NanaZip" are one name on a
+# case-insensitive volume.
+cp "$out/bin/nanazip" "$app/Contents/Helpers/nanazip"
+ln -s ../Frameworks/NanaZip.Core.so "$app/Contents/Helpers/NanaZip.Core.so"
 
-codesign --force --sign - "$app/Contents/Frameworks/NanaZip.Core.so"
-codesign --force --sign - "$app"
+python3 "$resources/make-info-plist.py" "$version" "$app/Contents/Info.plist"
+"$resources/make-icns.sh" "$assets/Standard/Standard_1024.png" 824 "$app/Contents/Resources/NanaZip.icns"
+"$resources/make-icns.sh" "$assets/ArchiveFile/ArchiveFile_1024.png" 1024 "$app/Contents/Resources/ArchiveFile.icns"
+cp "$resources/Credits.html" "$app/Contents/Resources/"
+if ls "$resources"/*.lproj >/dev/null 2>&1; then cp -R "$resources"/*.lproj "$app/Contents/Resources/"; fi
+
+codesign --force --sign - "$app/Contents/Frameworks/NanaZip.Core.so" 2>/dev/null
+codesign --force --sign - "$app/Contents/Helpers/nanazip" 2>/dev/null
+codesign --force --sign - "$app" 2>/dev/null
 echo "$app"

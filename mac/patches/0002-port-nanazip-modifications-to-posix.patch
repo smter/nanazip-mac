@@ -61,98 +61,6 @@ index 54bb10c5..237a050a 100644
  #include <K7Base.h>
  
  #define ZSTD_STATIC_LINKING_ONLY
-diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
-index 9e700c50..0310af7a 100644
---- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
-+++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/Extract.cpp
-@@ -222,7 +222,7 @@ static HRESULT DecompressArchive(
-           break;
-       }
-       if (firstLevelSet.size() > 1)
--        ecs->OutDir += replaceName;
-+        ecs->OutDir += us2fs(replaceName);
-     }
-     // **************** NanaZip Modification End ****************
- 
-diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
-index 85df79d4..8aba1576 100644
---- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
-+++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Common/LoadCodecs.cpp
-@@ -48,7 +48,9 @@ EXPORT_CODECS
- #include "../../Common/RegisterCodec.h"
- 
- // **************** NanaZip Modification Start ****************
-+#ifdef _WIN32
- #include <Mile.Helpers.Base.h>
-+#endif
- 
- #ifndef Z7_SFX
- #include <K7Base.h>
-@@ -89,6 +91,18 @@ static CFSTR const kMainDll =
-   #else
-     FTEXT("NanaZip.Core.so");
-   #endif
-+static CFSTR const kCodecsDll =
-+  #ifdef _WIN32
-+    FTEXT("NanaZip.Codecs.dll");
-+  #else
-+    FTEXT("NanaZip.Codecs.so");
-+  #endif
-+static CFSTR const kZSCodecsDll =
-+  #ifdef _WIN32
-+    FTEXT("NanaZip.ZS.Codecs.dll");
-+  #else
-+    FTEXT("NanaZip.ZS.Codecs.so");
-+  #endif
- // **************** NanaZip Modification End ****************
- 
- 
-@@ -925,17 +939,25 @@ HRESULT CCodecs::Load()
-   #ifdef Z7_EXTERNAL_CODECS
-     const FString baseFolder = GetBaseFolderPrefixFromRegistry();
-     // **************** NanaZip Modification Start ****************
-+    // The two codec modules are not built for every platform yet, so a
-+    // missing file is not an error outside Windows.
-+    #ifndef _WIN32
-+    if (NFind::DoesFileExist_Raw(baseFolder + kCodecsDll))
-+    #endif
-     {
-       bool loadedOK;
--      RINOK(LoadDll(baseFolder + L"NanaZip.Codecs.dll", false, &loadedOK));
-+      RINOK(LoadDll(baseFolder + kCodecsDll, false, &loadedOK));
-       if (!loadedOK)
--        MainDll_ErrorPath = L"NanaZip.Codecs.dll";
-+        MainDll_ErrorPath = kCodecsDll;
-     }
-+    #ifndef _WIN32
-+    if (NFind::DoesFileExist_Raw(baseFolder + kZSCodecsDll))
-+    #endif
-     {
-       bool loadedOK;
--      RINOK(LoadDll(baseFolder + L"NanaZip.ZS.Codecs.dll", false, &loadedOK));
-+      RINOK(LoadDll(baseFolder + kZSCodecsDll, false, &loadedOK));
-       if (!loadedOK)
--        MainDll_ErrorPath = L"NanaZip.ZS.Codecs.dll";
-+        MainDll_ErrorPath = kZSCodecsDll;
-     }
-     // **************** NanaZip Modification End ****************
-     {
-diff --git a/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp b/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
-index 75416ad7..d1343905 100644
---- a/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
-+++ b/NanaZip.Core/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
-@@ -113,7 +113,11 @@ void NanaZipInitialize()
-         *g_ErrStream
-             << "K7BaseInitialize Failed"
-             << ::endl;
-+#ifdef _WIN32
-         ::ExitProcess(1);
-+#else
-+        ::exit(1);
-+#endif
-     }
- 
-     if (MO_RESULT_SUCCESS_OK != ::K7BaseDisableDynamicCodeGeneration())
 diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp
 index 9e700c50..0310af7a 100644
 --- a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Common/Extract.cpp
@@ -228,6 +136,44 @@ index 85df79d4..8aba1576 100644
 +        MainDll_ErrorPath = kZSCodecsDll;
      }
      // **************** NanaZip Modification End ****************
+     {
+diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/Main.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/Main.cpp
+index ee972df4..378dc21d 100644
+--- a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/Main.cpp
++++ b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/Main.cpp
+@@ -82,6 +82,11 @@ typedef PROCESS_MEMORY_COUNTERS *PPROCESS_MEMORY_COUNTERS;
+ //#include "../../MyVersion.h"
+ //#endif
+ #include <Mile.Project.Version.h>
++#ifdef __APPLE__
++#include <limits.h>
++#include <stdlib.h>
++#include <mach-o/dyld.h>
++#endif
+ // **************** NanaZip Modification End ****************
+ 
+ using namespace NWindows;
+@@ -891,7 +896,21 @@ int Main2(
+   #else
+   {
+     if (numArgs > 0)
++    {
++#ifdef __APPLE__
++      // args[0] is only the command name when the shell found the program
++      // through PATH, and names the link when it was started through one.
++      char exePath[PATH_MAX];
++      uint32_t exePathSize = sizeof(exePath);
++      char *resolved = NULL;
++      if (_NSGetExecutablePath(exePath, &exePathSize) == 0)
++        resolved = realpath(exePath, NULL);
++      Set_ModuleDirPrefix_From_ProgArg0(resolved ? resolved : args[0]);
++      free(resolved);
++#else
+       Set_ModuleDirPrefix_From_ProgArg0(args[0]);
++#endif
++    }
+ 
+     for (int i = 0; i < numArgs; i++)
      {
 diff --git a/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp b/NanaZip.Universal/SevenZip/CPP/7zip/UI/Console/MainAr.cpp
 index 75416ad7..d1343905 100644

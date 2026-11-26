@@ -43,6 +43,7 @@ fi
 
   echo "== the app itself"
   codesign --verify --deep --strict "$root/build/mac/NanaZip.app"
+  "$root/build/mac/NanaZip.app/Contents/Helpers/nanazip" t -bso0 -bsp0 "$sample/chain.7z" && echo "ok    the bundled command line tests an archive"
   NANAZIP_UI_CHECK_DIR="$ui/app" NANAZIP_UI_CHECK_OPEN="$big" "$root/build/mac/NanaZip.app/Contents/MacOS/NanaZip"
   NANAZIP_UI_CHECK_DIR="$ui/app-welcome" "$root/build/mac/NanaZip.app/Contents/MacOS/NanaZip"
 } > "$log" 2>&1 || { cat "$log"; echo "CHECK FAILED"; exit 1; }
