@@ -80,11 +80,12 @@ typedef struct {
     bool isSolid;
 } NZArchiveInfo;
 
+// fileCount and folderCount are the requested items that were processed
+// without error.
 typedef struct {
     NZStatus status;
     uint64_t fileCount;
     uint64_t folderCount;
-    uint64_t byteCount;
     uint64_t failureCount;
 } NZResult;
 

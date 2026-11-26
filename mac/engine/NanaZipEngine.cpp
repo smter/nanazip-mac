@@ -119,6 +119,7 @@ class ProgressReporter
     const NZCallbacks *_callbacks;
     Clock::time_point _last;
     bool _reported = false;
+    bool _cancelled = false;
     UInt64 _total = 0;
 
 public:
@@ -132,6 +133,8 @@ public:
     // closer than 30 ms apart are dropped unless forced.
     HRESULT Report(UInt64 completed, bool force = false)
     {
+        if (_cancelled)
+            return E_ABORT;
         if (!_callbacks || !_callbacks->progress)
             return S_OK;
         const auto now = Clock::now();
@@ -140,7 +143,8 @@ public:
         _last = now;
         _reported = true;
         const char *path = CurrentPath.IsEmpty() ? nullptr : CurrentPath.Ptr();
-        return _callbacks->progress(_callbacks->context, completed, _total, path) ? S_OK : E_ABORT;
+        _cancelled = !_callbacks->progress(_callbacks->context, completed, _total, path);
+        return _cancelled ? E_ABORT : S_OK;
     }
 };
 
@@ -211,6 +215,10 @@ class ExtractUI final:
     PasswordSource &_password;
     ProgressReporter _progress;
     UInt64 _completed = 0;
+    bool _currentIsFolder = false;
+    // A solid block is decoded from its start, so the engine also reports
+    // items it only reads past. Those are not part of the result.
+    bool _currentIsWanted = false;
 
     void Fail(const char *path, const char *message)
     {
@@ -220,6 +228,8 @@ class ExtractUI final:
     }
 
 public:
+    UInt64 FileCount = 0;
+    UInt64 FolderCount = 0;
     UInt64 FailureCount = 0;
     bool SawWrongPassword = false;
 
@@ -268,8 +278,10 @@ Z7_COM7F_IMF(ExtractUI::AskOverwrite(
     return S_OK;
 }
 
-Z7_COM7F_IMF(ExtractUI::PrepareOperation(const wchar_t *name, Int32, Int32, const UInt64 *))
+Z7_COM7F_IMF(ExtractUI::PrepareOperation(const wchar_t *name, Int32 isFolder, Int32 askExtractMode, const UInt64 *))
 {
+    _currentIsFolder = isFolder != 0;
+    _currentIsWanted = askExtractMode != NArchive::NExtract::NAskMode::kSkip;
     _progress.CurrentPath = ToUTF8(UString(name ? name : L""));
     return _progress.Report(_completed);
 }
@@ -282,8 +294,13 @@ Z7_COM7F_IMF(ExtractUI::MessageError(const wchar_t *message))
 
 Z7_COM7F_IMF(ExtractUI::SetOperationResult(Int32 opRes, Int32 encrypted))
 {
-    if (opRes == NArchive::NExtract::NOperationResult::kOK)
+    const bool wanted = _currentIsWanted;
+    _currentIsWanted = false;
+    if (opRes == NArchive::NExtract::NOperationResult::kOK) {
+        if (wanted)
+            (_currentIsFolder ? FolderCount : FileCount)++;
         return S_OK;
+    }
     if (encrypted)
         SawWrongPassword = true;
     Fail(_progress.CurrentPath.IsEmpty() ? nullptr : _progress.CurrentPath.Ptr(),
@@ -567,8 +584,9 @@ NZResult nz_extract(NZArchive *archive, const uint32_t *indices, uint32_t count,
     if (res == S_OK) {
         CArchiveExtractCallback_Closer closer(ecs);
         const UInt64 zero = 0;
-        ecsRef->SetCompleted(&zero);
-        res = in->Extract(realIndices.ConstData(), realIndices.Size(), testMode ? 1 : 0, ecsRef);
+        res = ecsRef->SetCompleted(&zero);
+        if (res == S_OK)
+            res = in->Extract(realIndices.ConstData(), realIndices.Size(), testMode ? 1 : 0, ecsRef);
         const HRESULT closeRes = closer.Close();
         if (res == S_OK)
             res = closeRes;
@@ -578,9 +596,8 @@ NZResult nz_extract(NZArchive *archive, const uint32_t *indices, uint32_t count,
     if (ui->SawWrongPassword)
         archive->Password.Forget();
 
-    result.fileCount = ecs->NumFiles;
-    result.folderCount = ecs->NumFolders;
-    result.byteCount = ecs->UnpackSize;
+    result.fileCount = ui->FileCount;
+    result.folderCount = ui->FolderCount;
     result.failureCount = ui->FailureCount;
     if (res != S_OK)
         result.status = StatusFromHRESULT(res) == NZStatusNotAnArchive ? NZStatusFailed : StatusFromHRESULT(res);

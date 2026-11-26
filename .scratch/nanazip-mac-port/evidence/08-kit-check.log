@@ -1,0 +1,52 @@
+$ nanazip-kit-check SeavenDays.7z
+17381 items: first open 41 ms (loads the codec module), second open 21 ms, tree of 17382 nodes 34 ms
+ok    tree counts every file: 15057
+ok    root size is the sum of file sizes: 2933180441
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 15057 files, 2933180441 bytes, 53 progress calls
+ok    extracts the contents of 'android'
+ok    wrote 11340 entries, the folder holds 11340
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 2933180441 bytes
+exit=0
+$ nanazip-kit-check header-encrypted.7z
+6 items: first open 6 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 16798698 bytes, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 16798698 bytes
+exit=0
+$ nanazip-kit-check chain.7z
+6 items: first open 2 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 16798698 bytes, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 16798698 bytes
+exit=0
+$ nanazip-kit-check zstd-nonsolid.7z
+6 items: first open 2 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 16798698 bytes, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 16798698 bytes
+exit=0

@@ -77,10 +77,9 @@ int main(int argc, char **argv)
         t = now();
         NZResult r = nz_extract(archive, NULL, 0, test ? NULL : argv[4], NULL,
                                 test ? NZExtractTest : NZExtractOverwriteAll, &callbacks);
-        printf("%s: %.0f ms, status=%d files=%llu folders=%llu bytes=%llu failures=%llu progressCalls=%u\n",
+        printf("%s: %.0f ms, status=%d files=%llu folders=%llu failures=%llu progressCalls=%u\n",
                argv[3], (now() - t) * 1e3, r.status, (unsigned long long)r.fileCount,
-               (unsigned long long)r.folderCount, (unsigned long long)r.byteCount,
-               (unsigned long long)r.failureCount, progressCalls);
+               (unsigned long long)r.folderCount, (unsigned long long)r.failureCount, progressCalls);
         nz_close(archive);
         return r.status;
     }

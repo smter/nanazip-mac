@@ -1,0 +1,96 @@
+== command line: sample round trip
+ok   arm64-zstd.7z
+ok   chain.7z
+ok   zstd-nonsolid.7z
+== NanaZipKit
+17381 items: first open 84 ms (loads the codec module), second open 24 ms, tree of 17382 nodes 34 ms
+ok    tree counts every file: 15057
+ok    root size is the sum of file sizes: 2933180441
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 15057 files, 59 progress calls
+ok    extracts the contents of 'android'
+ok    reports 9457 files and 1883 folders, not the items a solid block reads past
+ok    wrote 11340 entries, the folder holds 11340
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 15057 files
+6 items: first open 6 ms (loads the codec module), second open 2 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    reports 2 files and 0 folders, not the items a solid block reads past
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 5 files
+6 items: first open 7 ms (loads the codec module), second open 0 ms, tree of 7 nodes 0 ms
+ok    tree counts every file: 5
+ok    root size is the sum of file sizes: 16798698
+ok    every item is reachable from the root
+ok    path lookup round-trips for every node
+ok    test passes: 5 files, 2 progress calls
+ok    extracts the contents of 'sub'
+ok    reports 2 files and 0 folders, not the items a solid block reads past
+ok    wrote 2 entries, the folder holds 2
+ok    the folder's own name is stripped from the output paths
+ok    extracting again asks about overwriting once, then honours 'skip all'
+ok    refusing the first progress report cancels before everything is written: cancelled, 0 of 5 files
+== window behaviour and renders
+ok    go(to:) shows the folder's 5 entries
+ok    folders are listed before files
+ok    sorting by size orders the files largest first
+ok    back returns to the root and enables forward
+ok    forward returns to the folder
+ok    up goes to the enclosing folder
+ok    searching from the root finds all 10 names containing 'gradle'
+ok    test() starts an activity
+ok    test reports no errors in 15057 files
+ok    extracting 3 entries writes exactly those names at the top of the destination: [".gitignore", "build", "src"]
+ok    the report counts the 8789 files inside them: 8789
+ok    the overwrite prompt names the existing file
+ok    'skip all' finishes without asking again
+ok    a cancelled extraction leaves no report
+ok    extracting everything reports all 15057 files
+extracted to: ~/Project/nanazip-mac/build/ui-out/big/SeavenDays
+ok    the encrypted archive is recognised as encrypted
+ok    a wrong password is reported as such
+ok    the right password passes the test
+ok    Quick Look gets a real file: 7zz-elf-aarch64
+ok    the previewed file has the archived size
+ok    closing the preview removes the temporary copy
+ok    go(to:) shows the folder's 2 entries
+ok    folders are listed before files
+ok    sorting by size orders the files largest first
+ok    back returns to the root and enables forward
+ok    forward returns to the folder
+ok    up goes to the enclosing folder
+ok    searching from the root finds all 0 names containing 'gradle'
+ok    test() starts an activity
+ok    test reports no errors in 5 files
+ok    extracting 2 entries writes exactly those names at the top of the destination: ["random.bin", "text.txt"]
+ok    the report counts the 2 files inside them: 2
+ok    the overwrite prompt names the existing file
+ok    'skip all' finishes without asking again
+ok    a small extraction either cancels or completes: completed
+ok    extracting everything reports all 5 files
+extracted to: ~/Project/nanazip-mac/build/ui-out/sample/chain
+ok    the encrypted archive is recognised as encrypted
+ok    a wrong password is reported as such
+ok    the right password passes the test
+ok    Quick Look gets a real file: 7zz-elf-aarch64
+ok    the previewed file has the archived size
+ok    closing the preview removes the temporary copy
+== files extracted through the window model match the archive headers
+archive: 15057 files, 2324 folders
+checked: 15057 files, 2933180441 bytes, crc32 compared for 14898
+OK
+archive: 5 files, 1 folders
+checked: 5 files, 16798698 bytes, crc32 compared for 4
+OK
+== the app itself
+window 0: SeavenDays.7z 1000x640
+window 0:  720x448
