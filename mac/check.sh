@@ -26,6 +26,9 @@ fi
   echo "== command line: sample round trip"
   "$root/mac/test/sample-roundtrip.sh" "$bin/nanazip" "$sample"
 
+  echo "== archives the engine creates, extracted by the reference build"
+  "$root/mac/test/create-roundtrip.sh" "$bin/engine-probe" "$bin" "$oracle" "$sample/in" "$root/build/created"
+
   echo "== NanaZipKit"
   for archive in "$big" "$sample/chain.7z" "$sample/enc/header-encrypted.7z"; do
     "$products/nanazip-kit-check" "$archive" "$root/build/kit-scratch" secret
@@ -37,11 +40,18 @@ fi
   "$products/nanazip-ui-check" "$sample/chain.7z" "$sample/enc/data-encrypted.7z" secret "$ui/sample" sub "$root/build/ui-out/sample"
 
   echo "== files extracted through the window model match the archive headers"
+  echo "== the archive made through the New Archive model, extracted by the reference build"
+  docker run --rm -v "$oracle":/7zz:ro -v "$root/build/ui-out/sample":/w:ro debian:stable-slim sh -uc '
+    /7zz x -bso0 -bsp0 -p"correct horse" -o/tmp/out /w/created.7z && diff -r /w/chain /tmp/out \
+      && echo "ok    created.7z (encrypted names, Zstandard) extracts identically with the reference 7-Zip ZS" \
+      || { echo "FAIL  created.7z"; exit 1; }'
+  rm -f "$root"/build/ui-out/*/created.7z
   python3 "$root/mac/test/verify-extract.py" "$bin/nanazip" "$big" "$root/build/ui-out/big/$(basename "$big" .7z)"
   python3 "$root/mac/test/verify-extract.py" "$bin/nanazip" "$sample/chain.7z" "$root/build/ui-out/sample/chain"
   rm -rf "$root/build/ui-out"
 
   echo "== the app itself"
+  "$root/mac/test/file-associations.sh" "$root/build/mac/NanaZip.app" "$bin/launch-services"
   codesign --verify --deep --strict "$root/build/mac/NanaZip.app"
   "$root/build/mac/NanaZip.app/Contents/Helpers/nanazip" t -bso0 -bsp0 "$sample/chain.7z" && echo "ok    the bundled command line tests an archive"
   NANAZIP_UI_CHECK_DIR="$ui/app" NANAZIP_UI_CHECK_OPEN="$big" "$root/build/mac/NanaZip.app/Contents/MacOS/NanaZip"

@@ -17,6 +17,8 @@ fi
 swift build -c release --package-path "$root/mac/app" 2>&1 | grep -E "error|warning|Compiling|Build" || true
 cp "$out/bin/NanaZip.Core.so" "$products/"
 
+swiftc -O "$root/mac/test/launch-services.swift" -o "$out/bin/launch-services"
+
 version=$(sed -n 's/.*MILE_PROJECT_DOT_VERSION_STRING "\(.*\)"/\1/p' "$out/gen/Mile.Project.Version.h")
 resources="$root/mac/app/Resources"
 assets="$root/NanaZip/Assets/OriginalAssets/NanaZip"

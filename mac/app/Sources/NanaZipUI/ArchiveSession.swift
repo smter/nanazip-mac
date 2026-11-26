@@ -5,9 +5,9 @@ import Observation
 /// What an operation is doing, for the progress display.
 @MainActor @Observable
 public final class Activity {
-    public enum Kind: Sendable { case extracting, testing, preparingPreview }
+    public enum Kind: Sendable { case extracting, testing, preparingPreview, compressing }
     public let kind: Kind
-    public var progress: ExtractionProgress?
+    public var progress: OperationProgress?
     private let cancelled = Flag()
 
     init(kind: Kind) { self.kind = kind }
@@ -39,7 +39,8 @@ public enum Prompt: Identifiable {
 public struct OperationReport: Identifiable {
     public let id = UUID()
     public let kind: Activity.Kind
-    public let summary: ExtractionSummary
+    public let summary: OperationSummary
+    /// The folder extracted into, or the archive that was created.
     public let destination: URL?
     /// Size of everything that was asked for.
     public let requestedBytes: UInt64
@@ -216,7 +217,7 @@ public final class ArchiveSession {
     /// Runs `request` off the main thread. `finish` returns whether to show
     /// a report.
     private func run(_ kind: Activity.Kind, _ request: ExtractionRequest, bytes: UInt64,
-                     finish: @escaping @MainActor (ExtractionSummary) -> Bool = { _ in true }) {
+                     finish: @escaping @MainActor (OperationSummary) -> Bool = { _ in true }) {
         guard activity == nil else { return }
         let activity = Activity(kind: kind)
         self.activity = activity

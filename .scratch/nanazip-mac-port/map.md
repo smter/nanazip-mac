@@ -29,6 +29,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - [07: app-shell-layout](issues/07-app-shell-layout.md): A 的骨架（侧栏目录树 + 表格 + 路径栏）加 B 的归档摘要头与主按钮；分栏浏览因丢失排序/大小信息不采用
 - [08: browse-and-extract](issues/08-browse-and-extract.md): 归档窗口可用：浏览/排序/搜索/解压/校验/密码/预览全部经 `ArchiveSession` 断言，经窗口模型解出的 15057 个文件 CRC 全对；`mac/check.sh` 78 项通过。鼠标键盘层面的最后一厘米未能驱动，需人点一遍
 - [09: app-bundle-and-integration](issues/09-app-bundle-and-integration.md): `build-app.sh` 产出带图标、文档类型、内置命令行、ad-hoc 签名的 NanaZip.app；40 个扩展名进“打开方式”且不改变任何已有默认应用
+- [10: create-archive](issues/10-create-archive.md): 新建归档窗口可用：7z/ZIP/TAR × 各方法 × 级别 × 密码；原生造的 9 个归档与经界面模型造的加密归档都由参照实现解开且逐字节一致；ZIP 密码强制 AES
 
 ## Not yet specified
 
@@ -37,6 +38,7 @@ NanaZip 完整移植到 macOS：一个界面美观的原生 Mac 应用（NanaZip
 - 分发：Developer ID 签名、公证、沙盒化、通用二进制（x86_64）——签名与公证需要用户的 Apple 开发者账号，属于人工步骤
 - 本地化：NanaZip 的多语言资源在 `.resw`（WinRT 格式），如何转成 `.xcstrings`/`.strings`
 - 崩溃隔离：引擎现在与应用同进程，坏归档能带崩应用；是否把引擎挪进 XPC 服务（沙盒化时多半必须）
+- 修改已有归档（添加/删除/重命名条目）、分卷、自解压、tar.gz/tar.zst 一步创建、压缩的高级参数（字典、线程、固实块）
 - 设置项、关联更多格式、自动更新
 
 ## Out of scope

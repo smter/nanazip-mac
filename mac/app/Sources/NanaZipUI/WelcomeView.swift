@@ -6,14 +6,18 @@ public struct WelcomeView: View {
     let recents: [URL]
     let version: String
     var chooseArchive: () -> Void
-    var open: (URL) -> Void
+    var newArchive: () -> Void
+    /// Handles dropped or chosen files and folders.
+    var open: ([URL]) -> Void
     @State private var selection = Set<URL>()
     @State private var isDropTarget = false
 
-    public init(recents: [URL], version: String, chooseArchive: @escaping () -> Void, open: @escaping (URL) -> Void) {
+    public init(recents: [URL], version: String, chooseArchive: @escaping () -> Void,
+                newArchive: @escaping () -> Void, open: @escaping ([URL]) -> Void) {
         self.recents = recents
         self.version = version
         self.chooseArchive = chooseArchive
+        self.newArchive = newArchive
         self.open = open
     }
 
@@ -31,8 +35,12 @@ public struct WelcomeView: View {
                 }
                 .controlSize(.large)
                 .buttonStyle(.borderedProminent)
-                Text("or drop an archive anywhere in this window")
-                    .font(.callout).foregroundStyle(.secondary)
+                Button(action: newArchive) {
+                    Label("New Archive…", systemImage: "plus").frame(maxWidth: .infinity)
+                }
+                .controlSize(.large)
+                Text("or drop an archive to open it, a folder to compress it")
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .padding(.top, 4)
             }
             .padding(28)
@@ -60,11 +68,11 @@ public struct WelcomeView: View {
                     }
                     .contextMenu(forSelectionType: URL.self) { urls in
                         if !urls.isEmpty {
-                            Button("Open") { urls.forEach(open) }
+                            Button("Open") { open(Array(urls)) }
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) }
                         }
                     } primaryAction: { urls in
-                        urls.forEach(open)
+                        open(Array(urls))
                     }
                 }
             }
@@ -78,7 +86,7 @@ public struct WelcomeView: View {
             }
         }
         .dropDestination(for: URL.self) { urls, _ in
-            urls.forEach(open)
+            open(urls)
             return !urls.isEmpty
         } isTargeted: {
             isDropTarget = $0

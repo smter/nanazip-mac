@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 @MainActor
 public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var archiveWindows: [ArchiveWindowController] = []
+    private var creationWindows: [NewArchiveWindowController] = []
     private var welcomeWindow: NSWindow?
     private var pendingOpens = 0
     private let recentMenu = NSMenu(title: String(localized: "Open Recent"))
@@ -34,7 +35,31 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
     }
 
     public func application(_ application: NSApplication, open urls: [URL]) {
-        urls.forEach(open)
+        openOrCompress(urls)
+    }
+
+    /// What dropping or opening `urls` means: folders are something to
+    /// compress, files are archives to open.
+    private func openOrCompress(_ urls: [URL]) {
+        let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        urls.filter { !folders.contains($0) }.forEach(open)
+        if !folders.isEmpty { newArchive(with: folders) }
+    }
+
+    private func newArchive(with inputs: [URL]) {
+        let controller = NewArchiveWindowController(session: CreationSession(inputs: inputs))
+        controller.onClose = { [weak self, weak controller] in
+            self?.creationWindows.removeAll { $0 === controller }
+            DispatchQueue.main.async { self?.showWelcomeIfIdle() }
+        }
+        creationWindows.append(controller)
+        welcomeWindow?.close()
+        welcomeWindow = nil
+        controller.window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func newDocument(_ sender: Any?) {
+        newArchive(with: [])
     }
 
     public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -67,14 +92,23 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
                 alert.alertStyle = .warning
                 alert.messageText = String(localized: "“\(url.lastPathComponent)” could not be opened")
                 alert.informativeText = error.localizedDescription
-                alert.runModal()
-                showWelcomeIfIdle()
+                alert.addButton(withTitle: String(localized: "OK"))
+                if case .notAnArchive = error {
+                    alert.addButton(withTitle: String(localized: "Compress It…"))
+                }
+                if alert.runModal() == .alertSecondButtonReturn {
+                    newArchive(with: [url])
+                } else {
+                    showWelcomeIfIdle()
+                }
             }
         }
     }
 
     private func show(_ archive: Archive) {
-        let controller = ArchiveWindowController(session: ArchiveSession(archive: archive)) { [unowned self] in open($0) }
+        let controller = ArchiveWindowController(session: ArchiveSession(archive: archive)) { [unowned self] in
+            openOrCompress([$0])
+        }
         controller.onClose = { [weak self, weak controller] in
             self?.archiveWindows.removeAll { $0 === controller }
         }
@@ -86,7 +120,7 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
     }
 
     private func showWelcomeIfIdle() {
-        guard archiveWindows.isEmpty, pendingOpens == 0 else { return }
+        guard archiveWindows.isEmpty, creationWindows.isEmpty, pendingOpens == 0 else { return }
         if welcomeWindow == nil {
             let window = NSWindow(
                 contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],
@@ -100,7 +134,8 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
             window.contentViewController = NSHostingController(rootView: WelcomeView(
                 recents: NSDocumentController.shared.recentDocumentURLs, version: Self.version,
                 chooseArchive: { [unowned self] in openDocument(nil) },
-                open: { [unowned self] in open($0) }))
+                newArchive: { [unowned self] in newDocument(nil) },
+                open: { [unowned self] in openOrCompress($0) }))
             window.center()
             welcomeWindow = window
         }
@@ -231,6 +266,7 @@ public final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegat
         recent.submenu = recentMenu
         recentMenu.delegate = self
         _ = add(String(localized: "File"), [
+            own(String(localized: "New Archive…"), #selector(newDocument), "n"),
             own(String(localized: "Open…"), #selector(openDocument), "o"),
             recent,
             .separator(),

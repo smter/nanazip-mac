@@ -60,6 +60,7 @@ struct ActivityBar: View {
         case .extracting: String(localized: "Extracting")
         case .testing: String(localized: "Testing")
         case .preparingPreview: String(localized: "Preparing Preview")
+        case .compressing: String(localized: "Compressing")
         }
     }
 }
@@ -78,7 +79,7 @@ struct ReportBar: View {
             if !report.summary.failures.isEmpty {
                 Button("Details…", action: showFailures)
             }
-            if succeeded, report.kind == .extracting, let destination = report.destination {
+            if succeeded, report.kind == .extracting || report.kind == .compressing, let destination = report.destination {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([destination]) }
             }
             Button(action: dismiss) { Image(systemName: "xmark") }
@@ -97,6 +98,8 @@ struct ReportBar: View {
         switch (summary.outcome, report.kind) {
         case (.completed, .testing):
             return String(localized: "No errors found in \(files)")
+        case (.completed, .compressing):
+            return String(localized: "Compressed \(files) into “\(report.destination?.lastPathComponent ?? "")”")
         case (.completed, _):
             return String(localized: "Extracted \(files), \(Format.bytes(report.requestedBytes))")
         case (.wrongPassword, _):

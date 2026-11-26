@@ -1,0 +1,9 @@
+ok    encrypted-names.7z extracts identically with the reference 7-Zip ZS: ARM64 ZSTD 7zAES,ARM64 ZSTD 7zAES:19,ZSTD 7zAES:19
+ok    lzma2.7z extracts identically with the reference 7-Zip ZS: ARM64 LZMA2:24m,LZMA2:24m
+ok    ppmd.7z extracts identically with the reference 7-Zip ZS: ARM64 PPMD,ARM64 PPMD:o6:mem24,PPMD:o6:mem24
+ok    store.7z extracts identically with the reference 7-Zip ZS: Copy
+ok    zstd.7z extracts identically with the reference 7-Zip ZS: ARM64 ZSTD,ZSTD
+ok    aes.zip extracts identically with the reference 7-Zip ZS: AES-256 Deflate,AES-256 Store,Store
+ok    deflate.zip extracts identically with the reference 7-Zip ZS: Deflate,Store
+ok    zstd.zip extracts identically with the reference 7-Zip ZS: Store,zstd
+ok    plain.tar extracts identically with the reference 7-Zip ZS: 

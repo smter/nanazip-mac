@@ -21,6 +21,7 @@
 #include "7zip/UI/Common/IFileExtractCallback.h"
 #include "7zip/UI/Common/LoadCodecs.h"
 #include "7zip/UI/Common/OpenArchive.h"
+#include "7zip/UI/Common/Update.h"
 
 #include <algorithm>
 #include <chrono>
@@ -604,6 +605,200 @@ NZResult nz_extract(NZArchive *archive, const uint32_t *indices, uint32_t count,
     else if (ui->SawWrongPassword)
         result.status = NZStatusWrongPassword;
     else if (ui->FailureCount)
+        result.status = NZStatusFailed;
+    return result;
+}
+
+namespace {
+
+class UpdateUI final: public IUpdateCallbackUI2
+{
+    const NZCallbacks *_callbacks;
+    ProgressReporter _progress;
+    UString _password;
+    bool _hasPassword;
+    UInt64 _completed = 0;
+
+    void Fail(const FString &path, const char *what, DWORD systemError)
+    {
+        FailureCount++;
+        if (!_callbacks || !_callbacks->failure)
+            return;
+        UString message(what);
+        message += ": ";
+        message += NError::MyFormatMessage(systemError);
+        _callbacks->failure(_callbacks->context, ToUTF8(fs2us(path)).Ptr(), ToUTF8(message).Ptr());
+    }
+
+public:
+    UInt64 FileCount = 0;
+    UInt64 FolderCount = 0;
+    UInt64 FailureCount = 0;
+
+    UpdateUI(const NZCallbacks *callbacks, const char *password):
+        _callbacks(callbacks), _progress(callbacks), _password(FromUTF8(password)), _hasPassword(password != nullptr) {}
+
+    void Finish() { _progress.Report(_completed, true); }
+
+    Z7_IFACE_IMP(IUpdateCallbackUI)
+    Z7_IFACE_IMP(IDirItemsCallback)
+    Z7_IFACE_IMP(IUpdateCallbackUI2)
+};
+
+HRESULT UpdateUI::WriteSfx(const wchar_t *, UInt64) { return S_OK; }
+
+HRESULT UpdateUI::SetTotal(UInt64 size)
+{
+    _progress.SetTotal(size);
+    return S_OK;
+}
+
+HRESULT UpdateUI::SetCompleted(const UInt64 *completeValue)
+{
+    if (completeValue)
+        _completed = *completeValue;
+    return _progress.Report(_completed);
+}
+
+HRESULT UpdateUI::SetRatioInfo(const UInt64 *, const UInt64 *) { return _progress.Report(_completed); }
+HRESULT UpdateUI::CheckBreak() { return _progress.Report(_completed); }
+HRESULT UpdateUI::SetNumItems(const CArcToDoStat &) { return S_OK; }
+
+HRESULT UpdateUI::GetStream(const wchar_t *name, bool, bool, UInt32)
+{
+    _progress.CurrentPath = ToUTF8(UString(name ? name : L""));
+    return _progress.Report(_completed);
+}
+
+// S_FALSE tells the engine to leave the file out and carry on.
+HRESULT UpdateUI::OpenFileError(const FString &path, DWORD systemError)
+{
+    Fail(path, "Can't open the file", systemError);
+    return S_FALSE;
+}
+
+HRESULT UpdateUI::ReadingFileError(const FString &path, DWORD systemError)
+{
+    Fail(path, "Can't read the file", systemError);
+    return HRESULT_FROM_WIN32(systemError);
+}
+
+HRESULT UpdateUI::SetOperationResult(Int32) { return S_OK; }
+HRESULT UpdateUI::ReportExtractResult(Int32, Int32, const wchar_t *) { return S_OK; }
+HRESULT UpdateUI::ReportUpdateOperation(UInt32, const wchar_t *, bool) { return S_OK; }
+
+HRESULT UpdateUI::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *password)
+{
+    *passwordIsDefined = BoolToInt(_hasPassword);
+    return StringToBstr(_password, password);
+}
+
+HRESULT UpdateUI::CryptoGetTextPassword(BSTR *password)
+{
+    if (!_hasPassword)
+        return E_ABORT;
+    return StringToBstr(_password, password);
+}
+
+HRESULT UpdateUI::ShowDeleteFile(const wchar_t *, bool) { return S_OK; }
+
+HRESULT UpdateUI::ScanError(const FString &path, DWORD systemError)
+{
+    Fail(path, "Can't read the folder", systemError);
+    return S_OK;
+}
+
+HRESULT UpdateUI::ScanProgress(const CDirItemsStat &, const FString &path, bool)
+{
+    _progress.CurrentPath = ToUTF8(fs2us(path));
+    return _progress.Report(0);
+}
+
+HRESULT UpdateUI::OpenResult(const CCodecs *, const CArchiveLink &, const wchar_t *, HRESULT) { return S_OK; }
+HRESULT UpdateUI::StartScanning() { return S_OK; }
+
+HRESULT UpdateUI::FinishScanning(const CDirItemsStat &st)
+{
+    FileCount = st.NumFiles;
+    FolderCount = st.NumDirs;
+    return S_OK;
+}
+
+HRESULT UpdateUI::StartOpenArchive(const wchar_t *) { return S_OK; }
+HRESULT UpdateUI::StartArchive(const wchar_t *, bool) { return S_OK; }
+HRESULT UpdateUI::FinishArchive(const CFinishArchiveStat &) { return S_OK; }
+HRESULT UpdateUI::DeletingAfterArchiving(const FString &, bool) { return S_OK; }
+HRESULT UpdateUI::FinishDeletingAfterArchiving() { return S_OK; }
+HRESULT UpdateUI::MoveArc_Start(const wchar_t *, const wchar_t *, UInt64, Int32) { return S_OK; }
+HRESULT UpdateUI::MoveArc_Progress(UInt64, UInt64) { return S_OK; }
+HRESULT UpdateUI::MoveArc_Finish() { return S_OK; }
+
+}
+
+NZResult nz_create(const char *archivePath, const char *const *inputs, uint32_t inputCount,
+                   const NZCreateOptions *options, const NZCallbacks *callbacks)
+{
+    NZResult result = NZResult();
+    auto fail = [&](NZStatus status, const char *message) {
+        result.status = status;
+        result.failureCount = 1;
+        if (callbacks && callbacks->failure)
+            callbacks->failure(callbacks->context, archivePath, message);
+        return result;
+    };
+
+    const UString arcPath = FromUTF8(archivePath);
+    NFile::NFind::CFileInfo existing;
+    if (existing.Find(us2fs(arcPath)))
+        return fail(NZStatusIO, "A file with this name already exists");
+
+    CObjectVector<COpenType> types;
+    const int formatIndex = g_Codecs->FindFormatForArchiveType(FromUTF8(options->format));
+    if (formatIndex < 0 || !g_Codecs->Formats[(unsigned)formatIndex].UpdateEnabled)
+        return fail(NZStatusUnsupported, "NanaZip can't create archives of this format");
+    types.AddNew().FormatIndex = formatIndex;
+
+    NWildcard::CCensor censor;
+    NWildcard::CCensorPathProps props;
+    props.WildcardMatching = false;
+    for (uint32_t i = 0; i < inputCount; i++)
+        censor.AddPreItem(true, FromUTF8(inputs[i]), props);
+    censor.AddPathsToCensor(NWildcard::k_RelatPath);
+    censor.ExtendExclude();
+
+    CUpdateOptions uo;
+    uo.SetActionCommand_Add();
+    uo.ArcNameMode = k_ArcNameMode_Exact;
+    uo.PathMode = NWildcard::k_RelatPath;
+    for (uint32_t i = 0; i < options->propertyCount; i++) {
+        CProperty &property = uo.MethodMode.Properties.AddNew();
+        property.Name = FromUTF8(options->properties[i].name);
+        property.Value = FromUTF8(options->properties[i].value);
+    }
+
+    PasswordSource noPassword;
+    OpenUI openUI(noPassword, nullptr);
+    UpdateUI ui(callbacks, options->password);
+    CUpdateErrorInfo errorInfo;
+    const HRESULT res = UpdateArchive(g_Codecs, types, arcPath, censor, uo, errorInfo, &openUI, &ui, true);
+    ui.Finish();
+
+    result.fileCount = ui.FileCount;
+    result.folderCount = ui.FolderCount;
+    result.failureCount = ui.FailureCount;
+    if (res == E_ABORT)
+        result.status = NZStatusCancelled;
+    else if (res != S_OK || errorInfo.ThereIsError()) {
+        AString message(errorInfo.Message);
+        if (message.IsEmpty())
+            message = ToUTF8(NError::MyFormatMessage(res != S_OK ? res : errorInfo.Get_HRESULT_Error()));
+        if (callbacks && callbacks->failure)
+            callbacks->failure(callbacks->context,
+                errorInfo.FileNames.IsEmpty() ? archivePath : ToUTF8(fs2us(errorInfo.FileNames[0])).Ptr(),
+                message.Ptr());
+        result.failureCount++;
+        result.status = StatusFromHRESULT(res) == NZStatusOK || res == S_FALSE ? NZStatusFailed : StatusFromHRESULT(res);
+    } else if (ui.FailureCount)
         result.status = NZStatusFailed;
     return result;
 }

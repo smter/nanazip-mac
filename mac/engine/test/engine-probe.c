@@ -1,5 +1,7 @@
 // Opens an archive through the C interface, lists it, and tests or extracts it.
 // usage: engine-probe <module dir> <archive> [test | extract <destination>]
+//        engine-probe <module dir> <new archive> create <format> <input> [name=value]...
+// NZ_PASSWORD supplies the password; NZ_CANCEL_AFTER cancels at that many bytes.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,6 +49,23 @@ int main(int argc, char **argv)
         cancelAfter = strtoull(getenv("NZ_CANCEL_AFTER"), NULL, 10);
 
     NZCallbacks callbacks = { NULL, password, progress, NULL, failure };
+    if (argc > 5 && strcmp(argv[3], "create") == 0) {
+        NZProperty properties[16];
+        uint32_t count = 0;
+        for (int i = 6; i < argc && count < 16; i++) {
+            char *equals = strchr(argv[i], '=');
+            *equals = 0;
+            properties[count++] = (NZProperty){ argv[i], equals + 1 };
+        }
+        NZCreateOptions options = { argv[4], properties, count, getenv("NZ_PASSWORD") };
+        const char *inputs[] = { argv[5] };
+        double started = now();
+        NZResult r = nz_create(argv[2], inputs, 1, &options, &callbacks);
+        printf("create: %.0f ms, status=%d files=%llu folders=%llu failures=%llu progressCalls=%u\n",
+               (now() - started) * 1e3, r.status, (unsigned long long)r.fileCount,
+               (unsigned long long)r.folderCount, (unsigned long long)r.failureCount, progressCalls);
+        return r.status;
+    }
     NZStatus status;
     double t = now();
     NZArchive *archive = nz_open(argv[2], &callbacks, &status, &message);

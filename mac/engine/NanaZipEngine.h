@@ -120,6 +120,29 @@ NZResult nz_extract(NZArchive *archive, const uint32_t *indices, uint32_t count,
                     const char *destination, const char *stripPrefix, uint32_t flags,
                     const NZCallbacks *callbacks);
 
+typedef struct {
+    const char *name;
+    const char *value;
+} NZProperty;
+
+typedef struct {
+    // The engine's format name such as "7z", "zip" or "tar".
+    const char *format;
+    // The engine's own method properties, the pairs "-m<name>=<value>" passes
+    // on the command line: {"0", "zstd"}, {"x", "5"}, {"he", "on"}.
+    const NZProperty *properties;
+    uint32_t propertyCount;
+    // NULL writes an unencrypted archive.
+    const char *password;
+} NZCreateOptions;
+
+// Writes a new archive holding the files and folders at inputs, each stored
+// under its last path component. Fails when archivePath already exists.
+// callbacks->progress and callbacks->failure are used; total is 0 while the
+// inputs are still being scanned.
+NZResult nz_create(const char *archivePath, const char *const *inputs, uint32_t inputCount,
+                   const NZCreateOptions *options, const NZCallbacks *callbacks);
+
 #ifdef __cplusplus
 }
 #endif

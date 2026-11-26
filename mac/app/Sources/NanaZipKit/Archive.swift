@@ -33,7 +33,7 @@ public enum OverwritePolicy: Sendable {
     case ask, replaceAll, skipAll, keepBoth
 }
 
-public struct ExtractionProgress: Sendable {
+public struct OperationProgress: Sendable {
     public let completedBytes: UInt64
     public let totalBytes: UInt64
     public let currentPath: String?
@@ -43,26 +43,38 @@ public struct ExtractionProgress: Sendable {
     }
 }
 
-public struct ExtractionFailure: Sendable, Identifiable {
+public struct OperationFailure: Sendable, Identifiable {
     public let id = UUID()
     public let path: String?
     public let message: String
+
+    public init(path: String?, message: String) {
+        self.path = path
+        self.message = message
+    }
 }
 
-public struct ExtractionSummary: Sendable {
+public struct OperationSummary: Sendable {
     public enum Outcome: Sendable, Equatable { case completed, cancelled, wrongPassword, failed }
     public let outcome: Outcome
     /// Requested files and folders that were processed without error.
     public let fileCount: UInt64
     public let folderCount: UInt64
-    public let failures: [ExtractionFailure]
+    public let failures: [OperationFailure]
+
+    public init(outcome: Outcome, fileCount: UInt64, folderCount: UInt64, failures: [OperationFailure]) {
+        self.outcome = outcome
+        self.fileCount = fileCount
+        self.folderCount = folderCount
+        self.failures = failures
+    }
 }
 
 /// What the engine may ask for while it works. Every closure is called on the
 /// engine's own queue and may block until it has an answer.
 public struct ArchiveDelegate: @unchecked Sendable {
     public var password: () -> String? = { nil }
-    public var progress: (ExtractionProgress) -> Bool = { _ in true }
+    public var progress: (OperationProgress) -> Bool = { _ in true }
     public var overwrite: (OverwritePrompt) -> OverwriteAnswer = { _ in .replaceAll }
     public init() {}
 }
@@ -94,25 +106,10 @@ public final class Archive: @unchecked Sendable {
     private let handle: OpaquePointer
     private let queue = DispatchQueue(label: "org.nanazip.archive", qos: .userInitiated)
 
-    private static let engineReady: Result<Void, ArchiveError> = {
-        // In an app bundle the codec module sits in Contents/Frameworks; next
-        // to the executable otherwise.
-        let executableDirectory = Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent()
-        let candidates = [Bundle.main.privateFrameworksURL, executableDirectory].compactMap { $0 }
-        let directory = (candidates.first {
-            FileManager.default.fileExists(atPath: $0.appendingPathComponent("NanaZip.Core.so").path)
-        } ?? executableDirectory).path
-        var message: UnsafeMutablePointer<CChar>?
-        guard nz_initialize(directory, &message) == NZStatusOK else {
-            return .failure(.failed(takeMessage(message) ?? "The NanaZip engine could not start."))
-        }
-        return .success(())
-    }()
-
     /// Opens `url`, blocking the caller. `delegate.password` is consulted only
     /// when the archive's headers are encrypted.
     public init(url: URL, delegate: ArchiveDelegate = ArchiveDelegate()) throws {
-        try Self.engineReady.get()
+        try Engine.ready.get()
         self.url = url
 
         var status = NZStatusOK
@@ -121,7 +118,7 @@ public final class Archive: @unchecked Sendable {
             nz_open(url.path, callbacks, &status, &message)
         }
         guard let opened = opened.value else {
-            let text = Self.takeMessage(message) ?? "The archive could not be opened."
+            let text = Engine.takeMessage(message) ?? "The archive could not be opened."
             switch status {
             case NZStatusCancelled: throw ArchiveError.cancelled
             case NZStatusNotAnArchive: throw ArchiveError.notAnArchive(text)
@@ -163,7 +160,7 @@ public final class Archive: @unchecked Sendable {
     }
 
     /// Extracts or tests, blocking the caller until the engine finishes.
-    public func extract(_ request: ExtractionRequest, delegate: ArchiveDelegate = ArchiveDelegate()) -> ExtractionSummary {
+    public func extract(_ request: ExtractionRequest, delegate: ArchiveDelegate = ArchiveDelegate()) -> OperationSummary {
         queue.sync {
             var flags: UInt32 = 0
             if request.destination == nil { flags |= NZExtractTest.rawValue }
@@ -185,19 +182,40 @@ public final class Archive: @unchecked Sendable {
                     nz_extract(handle, nil, 0, request.destination?.path, request.stripPrefix, flags, callbacks)
                 }
             }
-            let outcome: ExtractionSummary.Outcome = switch run.value.status {
-            case NZStatusOK: .completed
-            case NZStatusCancelled: .cancelled
-            case NZStatusWrongPassword: .wrongPassword
-            default: .failed
-            }
-            return ExtractionSummary(
-                outcome: outcome, fileCount: run.value.fileCount, folderCount: run.value.folderCount,
-                failures: run.failures)
+            return OperationSummary(run.value, failures: run.failures)
         }
     }
+}
 
-    private static func takeMessage(_ message: UnsafeMutablePointer<CChar>?) -> String? {
+extension OperationSummary {
+    init(_ result: NZResult, failures: [OperationFailure]) {
+        let outcome: Outcome = switch result.status {
+        case NZStatusOK: .completed
+        case NZStatusCancelled: .cancelled
+        case NZStatusWrongPassword: .wrongPassword
+        default: .failed
+        }
+        self.init(outcome: outcome, fileCount: result.fileCount, folderCount: result.folderCount, failures: failures)
+    }
+}
+
+enum Engine {
+    /// Loads the codec module once. In an app bundle it sits in
+    /// Contents/Frameworks; next to the executable otherwise.
+    static let ready: Result<Void, ArchiveError> = {
+        let executableDirectory = Bundle.main.executableURL!.resolvingSymlinksInPath().deletingLastPathComponent()
+        let candidates = [Bundle.main.privateFrameworksURL, executableDirectory].compactMap { $0 }
+        let directory = (candidates.first {
+            FileManager.default.fileExists(atPath: $0.appendingPathComponent("NanaZip.Core.so").path)
+        } ?? executableDirectory).path
+        var message: UnsafeMutablePointer<CChar>?
+        guard nz_initialize(directory, &message) == NZStatusOK else {
+            return .failure(.failed(takeMessage(message) ?? "The NanaZip engine could not start."))
+        }
+        return .success(())
+    }()
+
+    static func takeMessage(_ message: UnsafeMutablePointer<CChar>?) -> String? {
         guard let message else { return nil }
         defer { free(message) }
         return String(cString: message)
@@ -205,13 +223,13 @@ public final class Archive: @unchecked Sendable {
 }
 
 /// Carries Swift closures across the C callback boundary for one engine call.
-private final class Bridge {
+final class Bridge {
     let delegate: ArchiveDelegate
-    var failures: [ExtractionFailure] = []
+    var failures: [OperationFailure] = []
 
     init(_ delegate: ArchiveDelegate) { self.delegate = delegate }
 
-    static func run<T>(_ delegate: ArchiveDelegate, _ body: (UnsafePointer<NZCallbacks>) -> T) -> (value: T, failures: [ExtractionFailure]) {
+    static func run<T>(_ delegate: ArchiveDelegate, _ body: (UnsafePointer<NZCallbacks>) -> T) -> (value: T, failures: [OperationFailure]) {
         let bridge = Bridge(delegate)
         var callbacks = NZCallbacks(
             context: Unmanaged.passUnretained(bridge).toOpaque(),
@@ -219,7 +237,7 @@ private final class Bridge {
                 Bridge.from(context).delegate.password().flatMap { strdup($0) }
             },
             progress: { context, completed, total, path in
-                Bridge.from(context).delegate.progress(ExtractionProgress(
+                Bridge.from(context).delegate.progress(OperationProgress(
                     completedBytes: completed, totalBytes: total, currentPath: path.map { String(cString: $0) }))
             },
             overwrite: { context, existingPath, existing, incomingPath, incoming in
@@ -239,7 +257,7 @@ private final class Bridge {
                 }
             },
             failure: { context, path, message in
-                Bridge.from(context).failures.append(ExtractionFailure(
+                Bridge.from(context).failures.append(OperationFailure(
                     path: path.map { String(cString: $0) }, message: message.map { String(cString: $0) } ?? ""))
             })
         let value = withExtendedLifetime(bridge) { body(&callbacks) }

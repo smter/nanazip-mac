@@ -199,13 +199,66 @@ enum UICheck {
         let recents = [arguments[1], arguments[2]].map { URL(fileURLWithPath: $0) }
         for (name, list) in [("12-welcome", recents), ("13-welcome-empty", [])] {
             let welcome = Snapshot.window(size: CGSize(width: 720, height: 420)) {
-                WelcomeView(recents: list, version: "7.0", chooseArchive: {}, open: { _ in })
+                WelcomeView(recents: list, version: "7.0", chooseArchive: {}, newArchive: {}, open: { _ in })
             }
             welcome.titlebarAppearsTransparent = true
             welcome.titleVisibility = .hidden
             shoot(welcome, name)
             welcome.close()
         }
+
+        // Creating an archive from what was extracted above
+        let source = session.destinationForEverything(in: everything)
+        let smallest = session.tree.root.children.map { session.tree[$0] }.sorted { $0.size < $1.size }.prefix(4).map(\.name)
+        let picks = smallest.sorted().map { source.appendingPathComponent($0) }
+        let creation = CreationSession()
+        let creationWindow = Snapshot.window(size: CGSize(width: 720, height: 460)) {
+            NewArchiveView(session: creation, chooseInputs: {}, create: {}, close: {})
+        }
+        creationWindow.title = "New Archive"
+        shoot(creationWindow, "14-new-archive-empty")
+        check(!creation.canCreate, "an archive cannot be created from nothing")
+        creation.add(picks)
+        creation.add(picks)
+        check(creation.inputs.count == picks.count, "adding the same \(picks.count) items twice lists them once")
+        creation.method = creation.format.methods.first { $0.id == "zstd" }
+        creation.password = "correct horse"
+        creation.passwordAgain = "correct"
+        creation.encryptsNames = true
+        Snapshot.settle(0.2)
+        check(!creation.canCreate, "mismatched passwords block creation")
+        shoot(creationWindow, "15-new-archive-mismatch")
+        creation.passwordAgain = "correct horse"
+        check(creation.canCreate && creation.suggestedName.hasSuffix(".7z"), "matching passwords allow it; suggested name: \(creation.suggestedName)")
+        creation.format = .tar
+        check(creation.method == nil && !creation.usesPassword && creation.suggestedName.hasSuffix(".tar"), "switching to TAR drops the method and the password")
+        creation.format = .sevenZip
+        creation.method = creation.format.methods.first { $0.id == "zstd" }
+        shoot(creationWindow, "16-new-archive")
+
+        let created = everything.appendingPathComponent("created.7z")
+        try? "old".write(to: created, atomically: true, encoding: .utf8)
+        creation.create(at: created)
+        wait("compression", timeout: 300) { !creation.isBusy }
+        check(creation.report?.summary.outcome == .completed, "the archive is created: \(creation.report?.summary.fileCount ?? 0) files")
+        shoot(creationWindow, "17-new-archive-done")
+        let strays = ((try? FileManager.default.contentsOfDirectory(atPath: everything.path)) ?? []).filter { $0.hasPrefix(".") && $0.hasSuffix(".7z") }
+        check(strays.isEmpty, "no partial archive is left beside the result")
+        var reader = ArchiveDelegate()
+        reader.password = { "correct horse" }
+        if let reopened = try? Archive(url: created, delegate: reader) {
+            let made = ArchiveTree(items: reopened.items)
+            let names = Set(made.root.children.map { made[$0].name })
+            check(names == Set(picks.map(\.lastPathComponent)), "the new archive replaced the old file and holds the chosen items at its top level")
+            check(reopened.info.method.contains("ZSTD") && reopened.info.method.contains("7zAES"), "it is Zstandard with AES: \(reopened.info.method)")
+            check(reopened.extract(ExtractionRequest(destination: nil), delegate: reader).outcome == .completed, "it tests clean with the password")
+        } else {
+            check(false, "the created archive opens with its password")
+        }
+        var noPassword = ArchiveDelegate()
+        noPassword.password = { nil }
+        check((try? Archive(url: created, delegate: noPassword)) == nil, "it does not open without the password")
+        creationWindow.close()
 
         try? FileManager.default.removeItem(at: scratch)
         exit(failed ? 1 : 0)

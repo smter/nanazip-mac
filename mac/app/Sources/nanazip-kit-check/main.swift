@@ -72,5 +72,51 @@ let cancelled = archive.extract(whole, delegate: delegate)
 check(cancelled.outcome == .cancelled && cancelled.fileCount < files.count,
       "refusing the first progress report cancels before everything is written: \(cancelled.outcome), \(cancelled.fileCount) of \(files.count) files")
 
+// Every method the creation UI can offer must produce an archive that opens
+// and tests clean, with the method the user picked.
+let source = scratch.appendingPathComponent("partial")
+if FileManager.default.fileExists(atPath: source.path) {
+    let sourceFiles = (FileManager.default.enumerator(at: source, includingPropertiesForKeys: [.isRegularFileKey])?
+        .compactMap { $0 as? URL }.filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }.count) ?? 0
+    for format in ArchiveFormat.all {
+        for method in format.methods.map(Optional.some) + (format.methods.isEmpty ? [nil] : []) {
+            let label = format.name + (method.map { " / " + $0.name } ?? "")
+            let destination = scratch.appendingPathComponent("created-\(format.id)-\(method?.id ?? "store").\(format.fileExtension)")
+            var request = CreationRequest(destination: destination, inputs: [source], format: format)
+            request.method = method
+            request.level = .fast
+            if format.supportsPassword { request.password = "pass word" }
+            request.encryptsNames = format.supportsEncryptedNames
+            let made = ArchiveWriter.create(request)
+            var reader = ArchiveDelegate()
+            reader.password = { "pass word" }
+            guard made.outcome == .completed, let reopened = try? Archive(url: destination, delegate: reader) else {
+                check(false, "create \(label): \(made.outcome) \(made.failures.first?.message ?? "")")
+                continue
+            }
+            let tested = reopened.extract(ExtractionRequest(destination: nil), delegate: reader)
+            let files = reopened.items.filter { !$0.isDirectory }
+            let methods = Set(files.filter { ($0.size ?? 0) > 0 }.map(\.method)).sorted().joined(separator: ", ")
+            check(tested.outcome == .completed && files.count == sourceFiles,
+                  "create \(label): \(files.count) files, tests clean, stored as [\(methods)]")
+            if let method {
+                check(methods.localizedCaseInsensitiveContains(method.id), "create \(label): the archive uses \(method.name)")
+            }
+            if format.supportsPassword {
+                check(files.filter { ($0.size ?? 0) > 0 }.allSatisfy(\.isEncrypted), "create \(label): every file is encrypted")
+                if format == .zip { check(methods.contains("AES"), "create \(label): ZIP encryption is AES, not ZipCrypto") }
+            }
+            if format.supportsEncryptedNames {
+                var noPassword = ArchiveDelegate()
+                noPassword.password = { nil }
+                check((try? Archive(url: destination, delegate: noPassword)) == nil, "create \(label): names cannot be listed without the password")
+            }
+        }
+    }
+    var again = CreationRequest(destination: scratch.appendingPathComponent("created-7z-zstd.7z"), inputs: [source], format: .sevenZip)
+    again.method = ArchiveFormat.sevenZip.methods[1]
+    check(ArchiveWriter.create(again).outcome == .failed, "creating over an existing file is refused")
+}
+
 try? FileManager.default.removeItem(at: scratch)
 exit(failed ? 1 : 0)
